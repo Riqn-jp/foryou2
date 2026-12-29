@@ -126,7 +126,7 @@
                 <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-600 text-xs flex items-center justify-center font-bold">2</span>
                 箇所数を入力
               </h2>
-              <span class="text-[11px] font-medium text-sky-400 bg-sky-50 px-2.5 py-1 rounded-full">単価は設定で変更可能</span>
+              <span class="text-[11px] font-medium text-sky-400 bg-sky-50 px-2.5 py-1 rounded-full">商品は設定から追加・変更可能</span>
             </div>
             <div id="calc-items-container" class="space-y-3"></div>
           </div>
@@ -463,6 +463,10 @@
     });
     function renderCalcItems() {
       const container = document.getElementById('calc-items-container');
+      if (!catalogItems.length) {
+        container.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">商品が登録されていません。「メンバー・設定」から追加してください。</p>';
+        return;
+      }
       container.innerHTML = catalogItems.map(item => {
         const qty = Math.max(0, parseInt(calcQuantities[item.id], 10) || 0);
         return `<div class="p-4 sm:p-5 rounded-3xl bg-sky-50/60 border border-sky-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div><div class="flex flex-wrap items-center gap-2"><span class="font-bold text-slate-700 text-base">${escapeHtml(item.name)}</span><span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-sky-500 border border-sky-100 tabular-nums">1${escapeHtml(item.unit || '箇所')} ${formatYen(item.unitPrice)}</span></div><p class="text-sm font-bold text-sky-500 mt-1 tabular-nums">小計: <span id="item-subtotal-${escapeHtml(item.id)}">${formatYen(qty * item.unitPrice)}</span></p></div><div class="flex items-center gap-2 self-end sm:self-center"><button type="button" onclick="adjustItemQty('${escapeHtml(item.id)}', -1)" class="btn-bouncy w-10 h-10 rounded-full bg-white border border-sky-200 text-sky-500 font-bold text-lg">−</button><input type="number" id="item-qty-${escapeHtml(item.id)}" value="${qty}" min="0" oninput="setItemQty('${escapeHtml(item.id)}', this.value)" class="w-16 h-10 text-center text-lg font-bold tabular-nums bg-white border border-sky-200 rounded-full text-slate-700 outline-none"><button type="button" onclick="adjustItemQty('${escapeHtml(item.id)}', 1)" class="btn-bouncy w-10 h-10 rounded-full bg-sky-400 text-white font-bold text-lg">＋</button></div></div>`;
@@ -607,17 +611,128 @@
       saveAllData(); closeEditModal(); renderPayPage(); showToast('記録を更新しました');
     }
     function deleteEditingRecord() { records = records.filter(x => x.id !== editingRecordId); saveAllData(); closeEditModal(); renderPayPage(); showToast('記録を削除しました'); }
+
     function renderSettingsTab() {
       const root = document.getElementById('settings-root');
       if (!isSettingsUnlocked) {
-        root.innerHTML = `<div class="fluffy-card rounded-3xl p-8 text-center max-w-md mx-auto space-y-4"><h2 class="text-lg font-bold text-slate-700">メンバー・設定はロックされています</h2><p class="text-xs text-slate-500">単価やメンバーの変更には管理者パスワードが必要です。</p><button type="button" onclick="requestAuth('settings')" class="btn-bouncy px-6 py-3 rounded-full bg-sky-400 hover:bg-sky-500 text-white font-bold text-sm">パスワードを入力して開く</button></div>`;
+        root.innerHTML = `<div class="fluffy-card rounded-3xl p-8 text-center max-w-md mx-auto space-y-4"><h2 class="text-lg font-bold text-slate-700">メンバー・設定はロックされています</h2><p class="text-xs text-slate-500">商品追加やメンバーの変更には管理者パスワードが必要です。</p><button type="button" onclick="requestAuth('settings')" class="btn-bouncy px-6 py-3 rounded-full bg-sky-400 hover:bg-sky-500 text-white font-bold text-sm">パスワードを入力して開く</button></div>`;
         return;
       }
-      root.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-6"><div class="fluffy-card rounded-3xl p-6 space-y-4"><h2 class="text-base font-bold text-slate-700">メンバー管理</h2><div class="flex gap-2"><input type="text" id="new-member-input" placeholder="新しいメンバー名" class="flex-1 px-4 py-2 text-sm bg-sky-50/70 border border-sky-200 rounded-full outline-none"><button type="button" onclick="addMember()" class="btn-bouncy px-4 py-2 rounded-full bg-sky-400 text-white text-xs font-bold">追加</button></div><div class="flex flex-wrap gap-2">${members.map((m, idx) => `<span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-sky-50 border border-sky-200 text-xs font-bold text-slate-700">${escapeHtml(m)}<button type="button" onclick="removeMember(${idx})" class="text-rose-400">×</button></span>`).join('')}</div></div><div class="fluffy-card rounded-3xl p-6 space-y-4"><h2 class="text-base font-bold text-slate-700">単価設定</h2><div class="space-y-2.5">${catalogItems.map(item => `<div class="p-3 rounded-2xl bg-sky-50/60 border border-sky-100 flex items-center justify-between gap-2"><span class="text-sm font-bold text-slate-700">${escapeHtml(item.name)}</span><div class="flex items-center gap-1.5"><input type="number" min="0" value="${item.unitPrice}" onchange="updateCatalogPrice('${escapeHtml(item.id)}',this.value)" class="w-28 px-3 py-1.5 text-sm text-right tabular-nums bg-white border border-sky-200 rounded-xl outline-none"><span class="text-xs text-slate-500">円</span></div></div>`).join('')}</div></div></div>`;
+      root.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="fluffy-card rounded-3xl p-6 space-y-4">
+            <h2 class="text-base font-bold text-slate-700">メンバー管理</h2>
+            <div class="flex gap-2">
+              <input type="text" id="new-member-input" placeholder="新しいメンバー名" class="flex-1 px-4 py-2 text-sm bg-sky-50/70 border border-sky-200 rounded-full outline-none">
+              <button type="button" onclick="addMember()" class="btn-bouncy px-4 py-2 rounded-full bg-sky-400 text-white text-xs font-bold">追加</button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${members.map((m, idx) => `<span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-sky-50 border border-sky-200 text-xs font-bold text-slate-700">${escapeHtml(m)}<button type="button" onclick="removeMember(${idx})" class="text-rose-400">×</button></span>`).join('')}
+            </div>
+          </div>
+
+          <div class="fluffy-card rounded-3xl p-6 space-y-4">
+            <h2 class="text-base font-bold text-slate-700">商品・単価設定</h2>
+
+            <form onsubmit="addCatalogItem(event)" class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200/70 space-y-2.5">
+              <p class="text-xs font-bold text-sky-600">新しい商品を追加</p>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <input type="text" id="new-item-name" placeholder="商品名（例：塗装箇所）" required
+                  class="sm:col-span-5 px-3 py-2 text-xs sm:text-sm bg-white border border-sky-200 rounded-xl outline-none">
+                <input type="number" id="new-item-price" placeholder="単価（円）" min="0" required
+                  class="sm:col-span-4 px-3 py-2 text-xs sm:text-sm tabular-nums bg-white border border-sky-200 rounded-xl outline-none">
+                <input type="text" id="new-item-unit" placeholder="単位" value="箇所"
+                  class="sm:col-span-3 px-3 py-2 text-xs sm:text-sm bg-white border border-sky-200 rounded-xl outline-none">
+              </div>
+              <button type="submit" class="btn-bouncy w-full py-2 rounded-full bg-sky-400 hover:bg-sky-500 text-white text-xs font-bold shadow-sm">
+                商品を追加する
+              </button>
+            </form>
+
+            <div class="space-y-2.5">
+              ${catalogItems.map(item => `
+                <div class="p-3 rounded-2xl bg-sky-50/60 border border-sky-100 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <input type="text" value="${escapeHtml(item.name)}" onchange="updateCatalogName('${escapeHtml(item.id)}',this.value)"
+                      class="flex-1 px-3 py-1.5 text-sm font-bold text-slate-700 bg-white border border-sky-200 rounded-xl outline-none">
+                    <button type="button" onclick="removeCatalogItem('${escapeHtml(item.id)}')"
+                      class="px-2.5 py-1.5 text-xs font-bold text-rose-500 bg-rose-50 hover:bg-rose-100 rounded-xl">削除</button>
+                  </div>
+                  <div class="flex items-center justify-end gap-1.5">
+                    <input type="text" value="${escapeHtml(item.unit || '箇所')}" onchange="updateCatalogUnit('${escapeHtml(item.id)}',this.value)"
+                      class="w-16 px-2 py-1 text-xs text-center bg-white border border-sky-200 rounded-xl outline-none">
+                    <input type="number" min="0" value="${item.unitPrice}" onchange="updateCatalogPrice('${escapeHtml(item.id)}',this.value)"
+                      class="w-28 px-3 py-1.5 text-sm text-right tabular-nums bg-white border border-sky-200 rounded-xl outline-none">
+                    <span class="text-xs text-slate-500">円</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
     }
+
     function addMember() { const i = document.getElementById('new-member-input'); const n = (i?.value || '').trim(); if (!n || members.includes(n)) return; members.push(n); saveAllData(); renderSettingsTab(); showToast(`${n}さんを追加しました`); }
     function removeMember(idx) { members.splice(idx, 1); saveAllData(); renderSettingsTab(); }
-    function updateCatalogPrice(id, v) { const item = catalogItems.find(x => x.id === id); if (!item) return; item.unitPrice = Math.max(0, Number(v) || 0); saveAllData(); showToast('単価を更新しました'); }
+
+    function addCatalogItem(e) {
+      e.preventDefault();
+      const nameEl = document.getElementById('new-item-name');
+      const priceEl = document.getElementById('new-item-price');
+      const unitEl = document.getElementById('new-item-unit');
+      const name = (nameEl?.value || '').trim();
+      const unitPrice = Math.max(0, Number(priceEl?.value) || 0);
+      const unit = (unitEl?.value || '箇所').trim() || '箇所';
+      if (!name) return showToast('商品名を入力してください', 'error');
+
+      catalogItems.push({
+        id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        name,
+        unitPrice,
+        unit
+      });
+      saveAllData();
+      renderSettingsTab();
+      showToast(`「${name}」を追加しました`);
+    }
+
+    function updateCatalogName(id, v) {
+      const item = catalogItems.find(x => x.id === id);
+      if (!item) return;
+      const name = String(v || '').trim();
+      if (!name) return showToast('商品名は空にできません', 'error');
+      item.name = name;
+      saveAllData();
+      showToast('商品名を更新しました');
+    }
+
+    function updateCatalogUnit(id, v) {
+      const item = catalogItems.find(x => x.id === id);
+      if (!item) return;
+      item.unit = String(v || '').trim() || '箇所';
+      saveAllData();
+      showToast('単位を更新しました');
+    }
+
+    function updateCatalogPrice(id, v) {
+      const item = catalogItems.find(x => x.id === id);
+      if (!item) return;
+      item.unitPrice = Math.max(0, Number(v) || 0);
+      saveAllData();
+      showToast('単価を更新しました');
+    }
+
+    function removeCatalogItem(id) {
+      if (catalogItems.length <= 1) {
+        return showToast('商品は最低1件残してください', 'error');
+      }
+      catalogItems = catalogItems.filter(x => x.id !== id);
+      delete calcQuantities[id];
+      saveAllData();
+      renderSettingsTab();
+      showToast('商品を削除しました');
+    }
 
     loadAllData(); updateBadge(); switchTab('calc');
   </script>
