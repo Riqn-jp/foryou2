@@ -3,960 +3,623 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FiveM Crafting & Inventory Guide</title>
-  <!-- Google Fonts: Zen Maru Gothic -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <title>修理・カスタム 給料管理シート</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700;900&display=swap" rel="stylesheet">
- 
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <style>
-    /* ----------------------------------
-       カラー＆ベーススタイル
-    ---------------------------------- */
-    :root {
-      --bg-color: #f0f8ff;         /* アリスブルー */
-      --card-bg: #ffffff;          /* カード背景 */
-      --main-pink: #f8bbd0;        /* 薄ピンク */
-      --dark-pink: #ec407a;        /* 濃いピンク */
-      --main-blue: #b3e5fc;        /* 薄水色 */
-      --dark-blue: #0288d1;        /* 濃い水色 */
-      --text-main: #2c3e50;        /* メイン文字 */
-      --text-sub: #546e7a;         /* サブ文字 */
-      --ok-color: #2e7d32;         /* 成功緑 */
-      --short-color: #c62828;      /* 不足赤 */
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Zen Maru Gothic', 'Hiragino Sans', sans-serif;
-    }
-
     body {
-      background-color: var(--bg-color);
-      color: var(--text-main);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      padding: 20px;
+      font-family: 'Zen Maru Gothic', 'Yu Gothic', 'Meiryo', sans-serif;
+      background: linear-gradient(135deg, #eef8ff 0%, #ffffff 45%, #f0f9ff 75%, #f5f3ff 100%);
+      color: #475569;
     }
-
-    .container {
-      width: 100%;
-      max-width: 1000px;
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
     }
-
-    header {
-      text-align: center;
-      margin-bottom: 20px;
+    .fluffy-card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid #e0f2fe;
+      box-shadow: 0 10px 30px -10px rgba(125, 211, 252, 0.25), 0 4px 12px -4px rgba(186, 230, 253, 0.3);
     }
-
-    header h1 {
-      font-size: 2.2rem;
-      color: #d81b60;
-      margin-bottom: 6px;
-      font-weight: 900;
-      text-shadow: 2px 2px 0px #fff;
+    .btn-bouncy {
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease;
     }
-
-    header p {
-      color: var(--text-sub);
-      font-size: 0.95rem;
-      font-weight: 700;
+    .btn-bouncy:active {
+      transform: scale(0.94);
     }
-
-    /* 👤 メンバー選択バー */
-    .user-select-bar {
-      background-color: #ffffff;
-      border: 3px dashed var(--main-pink);
-      border-radius: 16px;
-      padding: 12px 20px;
-      margin-bottom: 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-14px) scale(1.03); }
     }
-
-    .user-select-bar label {
-      font-weight: 900;
-      color: #d81b60;
-      font-size: 1rem;
+    .cloud-float-1 { animation: floatSlow 9s ease-in-out infinite; }
+    .cloud-float-2 { animation: floatSlow 12s ease-in-out infinite reverse; }
+    @keyframes slideUp {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
     }
-
-    .user-controls {
-      display: flex;
-      gap: 8px;
-      align-items: center;
+    .toast-enter { animation: slideUp 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      appearance: none;
+      margin: 0;
     }
-
-    .user-select-bar select {
-      border: 2px solid var(--main-pink);
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      font-weight: 700;
+    input[type=number] {
+      -moz-appearance: textfield;
+      appearance: textfield;
     }
-
-    /* ボタン共通 */
-    .btn {
-      background-color: var(--main-pink);
-      color: #880e4f;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-weight: 900;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      font-size: 0.9rem;
-    }
-
-    .btn:hover {
-      background-color: var(--dark-pink);
-      color: #fff;
-    }
-
-    .btn-blue {
-      background-color: var(--main-blue);
-      color: var(--dark-blue);
-    }
-    .btn-blue:hover {
-      background-color: var(--dark-blue);
-      color: #fff;
-    }
-
-    .btn-danger {
-      background-color: #ffebee;
-      color: #c62828;
-    }
-    .btn-danger:hover {
-      background-color: #e53935;
-      color: #fff;
-    }
-
-    /* メインモード切り替えバー */
-    .mode-bar {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-
-    .mode-btn {
-      flex: 1;
-      background-color: #ffffff;
-      border: 3px solid var(--main-blue);
-      color: var(--dark-blue);
-      padding: 12px;
-      border-radius: 14px;
-      cursor: pointer;
-      font-weight: 900;
-      font-size: 1rem;
-      text-align: center;
-      transition: all 0.2s ease;
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-    }
-
-    .mode-btn.active {
-      background-color: var(--main-pink);
-      color: #880e4f;
-      border-color: var(--dark-pink);
-    }
-
-    /* カテゴリーフィルタタブ */
-    .tab-bar {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
-
-    .tab-btn {
-      flex: 1;
-      min-width: 80px;
-      background-color: #ffffff;
-      border: 2px solid var(--main-blue);
-      color: var(--text-main);
-      padding: 8px 12px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-weight: 700;
-      transition: all 0.2s ease;
-      text-align: center;
-      font-size: 0.85rem;
-    }
-
-    .tab-btn.active {
-      background-color: var(--dark-pink);
-      color: #ffffff;
-      border-color: var(--dark-pink);
-    }
-
-    /* レイアウト */
-    .grid-2col {
-      display: grid;
-      grid-template-columns: 1fr 1.2fr;
-      gap: 20px;
-    }
-
-    .grid-3col {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1.2fr;
-      gap: 16px;
-    }
-
-    @media (max-width: 850px) {
-      .grid-2col, .grid-3col { grid-template-columns: 1fr; }
-      .user-select-bar { flex-direction: column; align-items: stretch; }
-    }
-
-    .card {
-      background-color: var(--card-bg);
-      border: 3px solid var(--main-blue);
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.04);
-      margin-bottom: 20px;
-    }
-
-    .card h2 {
-      font-size: 1.2rem;
-      color: var(--dark-blue);
-      margin-bottom: 16px;
-      border-bottom: 3px dashed var(--main-pink);
-      padding-bottom: 6px;
-      font-weight: 900;
-    }
-
-    /* 分類（カテゴリー）表示用バッジ */
-    .category-badge {
-      display: inline-block;
-      background-color: var(--main-pink);
-      color: #880e4f;
-      font-size: 0.85rem;
-      font-weight: 900;
-      padding: 4px 10px;
-      border-radius: 20px;
-      margin-bottom: 8px;
-    }
-
-    .input-group {
-      margin-bottom: 14px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .input-group label {
-      font-size: 0.9rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    select, input[type="text"], input[type="number"] {
-      background-color: #f9fbfd;
-      border: 2px solid #b0bec5;
-      color: var(--text-main);
-      padding: 10px;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      outline: none;
-    }
-
-    select:focus, input:focus {
-      border-color: var(--dark-pink);
-      background-color: #fff;
-    }
-
-    /* クラフト表示 */
-    .ingredient-list { list-style: none; }
-    .ingredient-item {
-      background-color: #f4fbfd;
-      border: 2px solid var(--main-blue);
-      padding: 12px;
-      border-radius: 12px;
-      margin-bottom: 10px;
-      border-left: 6px solid var(--dark-pink);
-    }
-
-    .ingredient-main {
-      display: flex;
-      justify-content: space-between;
-      font-weight: 900;
-      font-size: 1rem;
-    }
-
-    .ingredient-status {
-      font-size: 0.85rem;
-      font-weight: 700;
-      display: flex;
-      justify-content: space-between;
-      margin-top: 6px;
-      padding-top: 6px;
-      border-top: 1px dashed #cfd8dc;
-    }
-
-    .stock-ok { color: var(--ok-color); }
-    .stock-short { color: var(--short-color); }
-
-    /* インベントリ */
-    .inventory-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 12px;
-    }
-
-    .inv-item {
-      background-color: #ffffff;
-      border: 2px solid var(--main-blue);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    /* レシピ作成用素材行 */
-    .recipe-ing-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 8px;
-      align-items: center;
-    }
-
-    /* データ一覧表示テーブル */
-    .data-list {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-    }
-    .data-list th, .data-list td {
-      border: 1px solid var(--main-blue);
-      padding: 8px;
-      font-size: 0.85rem;
-      text-align: left;
-    }
-    .data-list th {
-      background-color: #f4fbfd;
-      color: var(--dark-blue);
-    }
-
-    .hidden { display: none !important; }
-    .empty-msg { color: var(--text-sub); font-size: 0.9rem; font-weight: 700; text-align: center; padding: 20px 0; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f0f9ff; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: #bae6fd; border-radius: 9999px; }
   </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col relative overflow-x-hidden">
 
-  <div class="container">
-    <header>
-      <h1>🎀 Custom Craft & Inventory 🎀</h1>
-      <p>自由に追加・編集できる素材 ＆ クラフト管理ツール</p>
-    </header>
-
-    <!-- 👤 メンバー選択バー -->
-    <div class="user-select-bar">
-      <label for="current-user-select">👤 選択中のメンバー:</label>
-      <div class="user-controls">
-        <select id="current-user-select"></select>
-        <button class="btn" id="btn-add-user">＋ メンバー追加</button>
-        <button class="btn btn-danger" id="btn-delete-user">削除</button>
-      </div>
-    </div>
-
-    <!-- メインモード切り替えバー -->
-    <div class="mode-bar">
-      <button class="mode-btn active" id="btn-mode-craft">🔨 クラフト計算</button>
-      <button class="mode-btn" id="btn-mode-inventory">📦 手持ち在庫</button>
-      <button class="mode-btn" id="btn-mode-settings">⚙️ 設定（分類・素材・レシピ）</button>
-    </div>
-
-    <!-- ==================== モード1: クラフト画面 ==================== -->
-    <div id="section-craft">
-      <!-- カテゴリー絞り込みタブ -->
-      <nav class="tab-bar" id="category-tab-bar"></nav>
-
-      <main class="grid-2col">
-        <section class="card">
-          <h2>アイテム選択</h2>
-         
-          <!-- ★ アイテム上の分類（カテゴリー）表示エリア ★ -->
-          <div>
-            <span class="category-badge" id="selected-item-category">分類: 未選択</span>
-          </div>
-
-          <div class="input-group">
-            <label for="item-select">クラフトするアイテム</label>
-            <select id="item-select"></select>
-          </div>
-          <div class="input-group">
-            <label for="item-count">作成個数</label>
-            <input type="number" id="item-count" value="1" min="1" max="99">
-          </div>
-        </section>
-
-        <section class="card">
-          <h2>必要素材リスト</h2>
-          <ul id="ingredient-list" class="ingredient-list"></ul>
-        </section>
-      </main>
-    </div>
-
-    <!-- ==================== モード2: インベントリ画面 ==================== -->
-    <div id="section-inventory" class="hidden">
-      <section class="card">
-        <h2>📦 所持素材の入力 (<span id="inv-user-name-display" style="color: #d81b60;">-</span>)</h2>
-        <div id="inventory-container" class="inventory-grid"></div>
-      </section>
-    </div>
-
-    <!-- ==================== モード3: 設定画面 ==================== -->
-    <div id="section-settings" class="hidden">
-      <main class="grid-3col">
-       
-        <!-- 🏷️ 1. 分類（カテゴリー）設定 -->
-        <div>
-          <section class="card">
-            <h2>🏷️ 分類の追加</h2>
-            <div class="input-group">
-              <label>分類名</label>
-              <input type="text" id="new-cat-name" placeholder="例: 犯罪素材, 武器">
-            </div>
-            <button class="btn btn-blue" id="btn-add-category" style="width: 100%;">分類を登録</button>
-          </section>
-
-          <section class="card">
-            <h2>📋 登録済み分類</h2>
-            <div style="max-height: 200px; overflow-y: auto;">
-              <table class="data-list">
-                <thead>
-                  <tr><th>分類名</th><th>操作</th></tr>
-                </thead>
-                <tbody id="category-table-body"></tbody>
-              </table>
-            </div>
-          </section>
-        </div>
-
-        <!-- 🧪 2. 素材設定 -->
-        <div>
-          <section class="card">
-            <h2>🧪 素材の追加</h2>
-            <div class="input-group">
-              <label>素材名</label>
-              <input type="text" id="new-mat-name" placeholder="例: 鉄くず">
-            </div>
-            <div class="input-group">
-              <label>入手場所</label>
-              <input type="text" id="new-mat-loc" placeholder="例: スクラップ工場">
-            </div>
-            <button class="btn btn-blue" id="btn-add-material" style="width: 100%;">素材を登録</button>
-          </section>
-
-          <section class="card">
-            <h2>📋 登録済み素材</h2>
-            <div style="max-height: 200px; overflow-y: auto;">
-              <table class="data-list">
-                <thead>
-                  <tr><th>素材名</th><th>操作</th></tr>
-                </thead>
-                <tbody id="material-table-body"></tbody>
-              </table>
-            </div>
-          </section>
-        </div>
-
-        <!-- 🔨 3. レシピ設定 -->
-        <div>
-          <section class="card">
-            <h2>🔨 レシピの追加</h2>
-            <div class="input-group">
-              <label>完成アイテム名</label>
-              <input type="text" id="new-recipe-name" placeholder="例: ロックピック">
-            </div>
-            <div class="input-group">
-              <label>分類（カテゴリー）</label>
-              <select id="new-recipe-category"></select>
-            </div>
-           
-            <label style="font-size: 0.9rem; font-weight: 700;">必要素材</label>
-            <div id="recipe-ing-inputs" style="margin-top: 6px; margin-bottom: 12px;"></div>
-            <button class="btn" id="btn-add-ing-row" style="font-size: 0.8rem; margin-bottom: 14px;">＋ 必要素材の行を追加</button>
-
-            <button class="btn btn-blue" id="btn-add-recipe" style="width: 100%;">レシピを登録</button>
-          </section>
-
-          <section class="card">
-            <h2>📜 登録済みレシピ</h2>
-            <div style="max-height: 200px; overflow-y: auto;">
-              <table class="data-list">
-                <thead>
-                  <tr><th>アイテム</th><th>分類</th><th>操作</th></tr>
-                </thead>
-                <tbody id="recipe-table-body"></tbody>
-              </table>
-            </div>
-          </section>
-        </div>
-
-      </main>
-    </div>
-
+  <!-- 背景装飾 -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <div class="cloud-float-1 absolute -top-24 -left-20 w-80 h-80 rounded-full bg-sky-200/40 blur-3xl"></div>
+    <div class="cloud-float-2 absolute top-1/4 -right-24 w-96 h-96 rounded-full bg-cyan-100/50 blur-3xl"></div>
+    <div class="cloud-float-1 absolute -bottom-24 left-1/4 w-96 h-96 rounded-full bg-indigo-100/40 blur-3xl"></div>
+    <div class="cloud-float-2 absolute bottom-10 right-10 w-64 h-64 rounded-full bg-sky-100/50 blur-2xl"></div>
   </div>
 
+  <!-- ヘッダー -->
+  <header class="bg-white/75 backdrop-blur-md border-b border-sky-100 sticky top-0 z-30 shadow-sm shadow-sky-100/40">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-sky-300 to-sky-400 text-white flex items-center justify-center shadow-md shadow-sky-200/70 shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg font-bold text-slate-700 leading-tight tracking-wide">お給料管理帳</h1>
+            <p class="text-[11px] text-sky-500 font-medium">自動計算・お給料 3割</p>
+          </div>
+        </div>
+
+        <nav class="flex bg-sky-50/90 border border-sky-100 p-1.5 rounded-full w-full md:w-auto overflow-x-auto gap-1.5 shadow-inner">
+          <button id="tab-calc" onclick="switchTab('calc')" class="btn-bouncy flex-1 md:flex-none whitespace-nowrap px-4 py-2 text-xs sm:text-sm font-bold rounded-full bg-white text-sky-600 shadow-sm shadow-sky-200/60 flex items-center justify-center gap-1.5">
+            計算
+          </button>
+          <button id="tab-pay" onclick="switchTab('pay')" class="btn-bouncy flex-1 md:flex-none whitespace-nowrap px-4 py-2 text-xs sm:text-sm font-bold rounded-full text-slate-500 hover:text-sky-600 flex items-center justify-center gap-1.5">
+            <span>お支払い</span>
+            <span id="unpaid-badge" class="hidden bg-rose-300 text-white text-[11px] font-bold px-2 py-0.5 rounded-full leading-none tabular-nums shadow-sm">0</span>
+          </button>
+          <button id="tab-settings" onclick="switchTab('settings')" class="btn-bouncy flex-1 md:flex-none whitespace-nowrap px-4 py-2 text-xs sm:text-sm font-bold rounded-full text-slate-500 hover:text-sky-600 flex items-center justify-center gap-1.5">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span>メンバー・設定</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- メイン -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Tab 1: 計算 -->
+    <section id="page-calc" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="fluffy-card rounded-3xl p-5 sm:p-6">
+            <label class="block text-sm font-bold text-slate-700 mb-3.5 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-600 text-xs flex items-center justify-center font-bold">1</span>
+              メンバーを選択
+            </label>
+            <div id="member-pills" class="flex flex-wrap gap-2.5"></div>
+            <p id="no-member-warning" class="hidden text-xs text-rose-400 font-bold mt-2.5">
+              メンバーがいません。「メンバー・設定」から追加してください。
+            </p>
+          </div>
+
+          <div class="fluffy-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-slate-700 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-600 text-xs flex items-center justify-center font-bold">2</span>
+                箇所数を入力
+              </h2>
+              <span class="text-[11px] font-medium text-sky-400 bg-sky-50 px-2.5 py-1 rounded-full">単価は設定で変更可能</span>
+            </div>
+            <div id="calc-items-container" class="space-y-3"></div>
+          </div>
+
+          <div class="fluffy-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-slate-700 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-sky-50 text-sky-500 text-xs flex items-center justify-center font-bold border border-sky-100">3</span>
+                その他の明細（自由入力）
+              </h2>
+              <button type="button" onclick="addCustomRow()" class="btn-bouncy px-3.5 py-1.5 text-xs font-bold text-sky-600 bg-sky-50 hover:bg-sky-100 border border-sky-200/70 rounded-full flex items-center gap-1">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                行を追加
+              </button>
+            </div>
+            <div id="extra-rows-container" class="space-y-2.5"></div>
+            <p id="extra-rows-empty" class="text-xs text-slate-400 text-center py-2">
+              追加したい明細があるときは「行を追加」を押してください。
+            </p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 lg:sticky lg:top-24">
+          <div class="rounded-3xl shadow-xl shadow-sky-200/50 p-6 sm:p-7 text-slate-700 space-y-5 border-2 border-white bg-gradient-to-br from-sky-100/90 via-white to-cyan-50/90 backdrop-blur-md">
+            <div class="flex items-center justify-between border-b border-sky-200/60 pb-3.5">
+              <span class="text-xs font-bold text-sky-500 tracking-wider">計算まとめ</span>
+              <span id="summary-member-badge" class="px-3 py-1 rounded-full bg-white text-sky-600 text-xs font-bold shadow-sm border border-sky-100">未選択</span>
+            </div>
+            <div id="summary-breakdown" class="space-y-2 text-sm max-h-48 overflow-y-auto pr-1"></div>
+            <div class="pt-4 border-t border-sky-200/60 space-y-4">
+              <div>
+                <p class="text-xs font-bold text-slate-500">合計金額</p>
+                <p id="summary-total" class="text-3xl font-bold tracking-tight tabular-nums text-slate-700 mt-0.5">¥0</p>
+              </div>
+              <div class="bg-white/90 rounded-2xl p-4 border border-sky-200/80 shadow-sm">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-sky-600">お給料（30%）</span>
+                  <span class="text-[11px] bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full font-bold">自動計算</span>
+                </div>
+                <p id="summary-salary" class="text-3xl sm:text-4xl font-bold text-sky-500 tracking-tight tabular-nums mt-1.5">¥0</p>
+              </div>
+            </div>
+            <div class="pt-2 space-y-2.5">
+              <button type="button" onclick="saveRecord()" class="btn-bouncy w-full py-3.5 px-5 bg-gradient-to-r from-emerald-300 to-teal-300 hover:from-emerald-400 hover:to-teal-400 text-emerald-950 font-bold rounded-full shadow-md shadow-emerald-200/60 flex items-center justify-center gap-2 text-sm sm:text-base">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                お給料として保存する
+              </button>
+              <button type="button" onclick="resetCalcForm()" class="btn-bouncy w-full py-2 text-xs font-bold text-slate-400 hover:text-sky-500 transition-colors">
+                入力をリセットする
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: お支払い -->
+    <section id="page-pay" class="hidden space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="fluffy-card rounded-3xl p-5 sm:p-6 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-sky-500">合計の未払い給料</p>
+            <p id="kpi-unpaid-total" class="text-3xl font-bold text-slate-700 mt-1 tracking-tight tabular-nums">¥0</p>
+          </div>
+          <div class="w-12 h-12 rounded-full bg-sky-100 text-sky-500 flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+        </div>
+        <div class="fluffy-card rounded-3xl p-5 sm:p-6 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-emerald-500">お支払い済み件数</p>
+            <p id="kpi-paid-count" class="text-3xl font-bold text-emerald-500 mt-1 tracking-tight tabular-nums">0件</p>
+          </div>
+          <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-500 flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 px-1">
+          <h2 class="text-base font-bold text-slate-700">メンバー別のお給料</h2>
+          <span class="text-xs text-slate-400">「まとめてお支払い済にする」で ¥0 にリセットされます</span>
+        </div>
+        <div id="member-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <div class="fluffy-card rounded-3xl overflow-hidden">
+        <div class="px-5 sm:px-6 py-4 border-b border-sky-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-sky-50/40">
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-bold text-slate-700">記録</h2>
+            <span id="history-count-badge" class="text-xs font-bold bg-white border border-sky-100 text-sky-500 px-3 py-0.5 rounded-full tabular-nums">0件</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select id="filter-member" onchange="renderPayPage()" class="text-xs sm:text-sm bg-white border border-sky-200 rounded-full px-3.5 py-1.5 font-bold text-slate-600 outline-none focus:ring-2 focus:ring-sky-300">
+              <option value="all">すべてのメンバー</option>
+            </select>
+            <select id="filter-status" onchange="renderPayPage()" class="text-xs sm:text-sm bg-white border border-sky-200 rounded-full px-3.5 py-1.5 font-bold text-slate-600 outline-none focus:ring-2 focus:ring-sky-300">
+              <option value="all">すべての状態</option>
+              <option value="unpaid">未払いのみ</option>
+              <option value="paid">支払済のみ</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-sky-50/60 border-b border-sky-100 text-xs font-bold text-sky-600">
+                <th class="px-5 py-3.5 whitespace-nowrap">日時</th>
+                <th class="px-5 py-3.5 whitespace-nowrap">メンバー</th>
+                <th class="px-5 py-3.5">内容・明細</th>
+                <th class="px-5 py-3.5 text-right whitespace-nowrap">合計</th>
+                <th class="px-5 py-3.5 text-right whitespace-nowrap">給料 (30%)</th>
+                <th class="px-5 py-3.5 text-center whitespace-nowrap">状態</th>
+                <th class="px-5 py-3.5 text-right whitespace-nowrap">操作</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody" class="divide-y divide-sky-50 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="history-empty" class="hidden py-12 px-4 text-center">
+          <p class="text-slate-400 font-medium text-sm">まだ記録がありません。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: メンバー・設定 -->
+    <section id="page-settings" class="hidden">
+      <div id="settings-root"></div>
+    </section>
+  </main>
+
+  <!-- モーダル 1: まとめて支払い確認 -->
+  <div id="modal-pay-confirm" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-sky-900/20 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl shadow-2xl shadow-sky-200/70 border-2 border-sky-100 max-w-sm w-full p-6 text-center">
+      <div class="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-500 flex items-center justify-center mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+      <h3 id="pay-modal-title" class="text-lg font-bold text-slate-700">お支払い済みにしますか？</h3>
+      <p id="pay-modal-desc" class="text-sm text-slate-500 mt-2 leading-relaxed"></p>
+      <div class="mt-6 flex justify-center gap-2.5">
+        <button type="button" onclick="closePayConfirmModal()" class="btn-bouncy px-5 py-2.5 text-sm font-bold text-slate-500 bg-sky-50 hover:bg-sky-100 rounded-full">キャンセル</button>
+        <button type="button" onclick="executeMemberPayment()" class="btn-bouncy px-5 py-2.5 text-sm font-bold text-emerald-950 bg-emerald-300 hover:bg-emerald-400 rounded-full shadow-sm">支払済みにする</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル 2: パスワード認証 -->
+  <div id="modal-password" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-sky-900/20 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl shadow-2xl shadow-sky-200/70 border-2 border-sky-100 max-w-sm w-full p-6 text-center">
+      <div class="w-14 h-14 mx-auto rounded-full bg-sky-100 text-sky-500 flex items-center justify-center mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-slate-700">パスワードを入力してください</h3>
+      <p id="auth-modal-desc" class="text-xs text-slate-500 mt-1.5 leading-relaxed">この操作をするには管理者パスワードが必要です。</p>
+      <form onsubmit="submitPasswordAuth(event)" class="mt-5 space-y-3">
+        <div>
+          <input type="password" id="auth-password-input" placeholder="パスワード" required autocomplete="off"
+            class="w-full px-4 py-3 text-sm text-center tracking-widest bg-sky-50/70 border border-sky-200 rounded-full focus:ring-2 focus:ring-sky-300 focus:border-sky-300 outline-none text-slate-700">
+          <p id="auth-error-msg" class="hidden text-xs text-rose-400 font-bold mt-2">パスワードが違います。</p>
+        </div>
+        <div class="flex justify-center gap-2.5 pt-2">
+          <button type="button" onclick="closePasswordModal()" class="btn-bouncy px-5 py-2.5 text-sm font-bold text-slate-500 bg-sky-50 hover:bg-sky-100 rounded-full">やめる</button>
+          <button type="submit" class="btn-bouncy px-6 py-2.5 text-sm font-bold text-white bg-sky-400 hover:bg-sky-500 rounded-full shadow-sm shadow-sky-200">開く</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- モーダル 3: 履歴の訂正・削除 -->
+  <div id="modal-edit" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-sky-900/20 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl shadow-2xl shadow-sky-200/70 border-2 border-sky-100 max-w-md w-full p-6 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-700">記録の訂正</h3>
+        <button type="button" onclick="closeEditModal()" class="btn-bouncy p-1.5 text-slate-400 hover:text-sky-500 bg-sky-50 rounded-full">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form onsubmit="saveEditedRecord(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-sky-600 mb-1.5 pl-2">担当メンバー</label>
+          <select id="edit-member" class="w-full px-4 py-2.5 text-sm bg-sky-50/70 border border-sky-200 rounded-full focus:ring-2 focus:ring-sky-300 outline-none text-slate-700 font-bold"></select>
+        </div>
+        <div id="edit-items-list" class="space-y-2.5"></div>
+        <div>
+          <label class="block text-xs font-bold text-sky-600 mb-1.5 pl-2">支払い状態</label>
+          <select id="edit-status" class="w-full px-4 py-2.5 text-sm bg-sky-50/70 border border-sky-200 rounded-full focus:ring-2 focus:ring-sky-300 outline-none text-slate-700 font-bold">
+            <option value="unpaid">未払い</option>
+            <option value="paid">支払済 (完了マーク)</option>
+          </select>
+        </div>
+        <div class="bg-sky-50/80 border border-sky-100 rounded-2xl p-4 flex justify-between items-center text-sm">
+          <div>
+            <span class="text-xs text-slate-500 block font-bold">合計金額</span>
+            <span id="edit-preview-total" class="font-bold text-slate-700 tabular-nums text-base">¥0</span>
+          </div>
+          <div class="text-right">
+            <span class="text-xs text-sky-500 block font-bold">給料 (30%)</span>
+            <span id="edit-preview-salary" class="font-bold text-sky-500 tabular-nums text-lg">¥0</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-3 border-t border-sky-100">
+          <button type="button" onclick="deleteEditingRecord()" class="btn-bouncy px-3.5 py-2 text-xs font-bold text-rose-500 bg-rose-50 hover:bg-rose-100 rounded-full">この記録を消す</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeEditModal()" class="btn-bouncy px-4 py-2 text-sm font-bold text-slate-500 bg-sky-50 hover:bg-sky-100 rounded-full">やめる</button>
+            <button type="submit" class="btn-bouncy px-5 py-2 text-sm font-bold text-white bg-sky-400 hover:bg-sky-500 rounded-full shadow-sm">保存する</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- トースト -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
   <script>
-    /* ----------------------------------
-       データ管理 (LocalStorage)
-    ---------------------------------- */
-    let categories = JSON.parse(localStorage.getItem("custom_craft_categories")) || ["未分類"];
-    let materials = JSON.parse(localStorage.getItem("custom_craft_materials")) || {};
-    let recipes = JSON.parse(localStorage.getItem("custom_craft_recipes")) || [];
-    let membersData = JSON.parse(localStorage.getItem("custom_craft_members")) || { "自分": {} };
-    let currentUserName = localStorage.getItem("custom_craft_current_user") || "自分";
+    const ADMIN_PASSWORD = '404';
+    const SALARY_RATE = 0.3;
+    const KEY_ITEMS = 'shop_calc_items_v3';
+    const KEY_MEMBERS = 'shop_calc_members_v3';
+    const KEY_RECORDS = 'shop_calc_records_v3';
 
-    if (!membersData[currentUserName]) {
-      currentUserName = Object.keys(membersData)[0] || "自分";
+    const DEFAULT_ITEMS = [
+      { id: 'item_repair', name: '修理箇所', unitPrice: 300000, unit: '箇所' },
+      { id: 'item_custom', name: 'カスタム箇所', unitPrice: 300000, unit: '箇所' }
+    ];
+
+    let catalogItems = [];
+    let members = [];
+    let records = [];
+    let selectedMember = '';
+    let calcQuantities = {};
+    let extraRows = [];
+    let isSettingsUnlocked = false;
+    let payTargetMember = null;
+    let pendingAuthAction = null;
+    let editingRecordId = null;
+    let editingLines = [];
+
+    function loadAllData() {
+      try {
+        const sItems = localStorage.getItem(KEY_ITEMS);
+        catalogItems = sItems ? JSON.parse(sItems) : JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+        const sMembers = localStorage.getItem(KEY_MEMBERS);
+        members = sMembers ? JSON.parse(sMembers) : ['田中', '佐藤', '鈴木'];
+        const sRecords = localStorage.getItem(KEY_RECORDS);
+        records = sRecords ? JSON.parse(sRecords) : [];
+      } catch (e) {
+        catalogItems = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+        members = ['田中', '佐藤', '鈴木'];
+        records = [];
+      }
+      if (members.length > 0 && !members.includes(selectedMember)) selectedMember = members[0];
     }
 
-    function saveData() {
-      localStorage.setItem("custom_craft_categories", JSON.stringify(categories));
-      localStorage.setItem("custom_craft_materials", JSON.stringify(materials));
-      localStorage.setItem("custom_craft_recipes", JSON.stringify(recipes));
-      localStorage.setItem("custom_craft_members", JSON.stringify(membersData));
-      localStorage.setItem("custom_craft_current_user", currentUserName);
-    }
-
-    /* ----------------------------------
-       DOM要素取得
-    ---------------------------------- */
-    let currentCategoryFilter = "ALL";
-
-    const userSelect = document.getElementById("current-user-select");
-    const btnAddUser = document.getElementById("btn-add-user");
-    const btnDeleteUser = document.getElementById("btn-delete-user");
-
-    const btnModeCraft = document.getElementById("btn-mode-craft");
-    const btnModeInventory = document.getElementById("btn-mode-inventory");
-    const btnModeSettings = document.getElementById("btn-mode-settings");
-
-    const sectionCraft = document.getElementById("section-craft");
-    const sectionInventory = document.getElementById("section-inventory");
-    const sectionSettings = document.getElementById("section-settings");
-
-    const categoryTabBar = document.getElementById("category-tab-bar");
-    const selectedItemCategory = document.getElementById("selected-item-category");
-    const itemSelect = document.getElementById("item-select");
-    const itemCount = document.getElementById("item-count");
-    const ingredientList = document.getElementById("ingredient-list");
-    const inventoryContainer = document.getElementById("inventory-container");
-    const invUserNameDisplay = document.getElementById("inv-user-name-display");
-
-    // 設定要素 (分類)
-    const newCatName = document.getElementById("new-cat-name");
-    const btnAddCategory = document.getElementById("btn-add-category");
-    const categoryTableBody = document.getElementById("category-table-body");
-
-    // 設定要素 (素材)
-    const newMatName = document.getElementById("new-mat-name");
-    const newMatLoc = document.getElementById("new-mat-loc");
-    const btnAddMaterial = document.getElementById("btn-add-material");
-    const materialTableBody = document.getElementById("material-table-body");
-
-    // 設定要素 (レシピ)
-    const newRecipeName = document.getElementById("new-recipe-name");
-    const newRecipeCategory = document.getElementById("new-recipe-category");
-    const recipeIngInputs = document.getElementById("recipe-ing-inputs");
-    const btnAddIngRow = document.getElementById("btn-add-ing-row");
-    const btnAddRecipe = document.getElementById("btn-add-recipe");
-    const recipeTableBody = document.getElementById("recipe-table-body");
-
-    /* ----------------------------------
-       初期化
-    ---------------------------------- */
-    function init() {
-      // モード切り替えイベント
-      btnModeCraft.addEventListener("click", () => switchMode("craft"));
-      btnModeInventory.addEventListener("click", () => switchMode("inventory"));
-      btnModeSettings.addEventListener("click", () => switchMode("settings"));
-
-      // メンバー管理
-      btnAddUser.addEventListener("click", addUser);
-      btnDeleteUser.addEventListener("click", deleteUser);
-      userSelect.addEventListener("change", (e) => {
-        currentUserName = e.target.value;
-        saveData();
-        refreshAllUI();
-      });
-
-      // クラフト計算
-      itemSelect.addEventListener("change", updateCraftView);
-      itemCount.addEventListener("input", updateCraftView);
-
-      // 設定イベント
-      btnAddCategory.addEventListener("click", addCategory);
-      btnAddMaterial.addEventListener("click", addMaterial);
-      btnAddIngRow.addEventListener("click", () => createRecipeIngRow());
-      btnAddRecipe.addEventListener("click", addRecipe);
-
-      renderUserSelect();
-      createRecipeIngRow();
-      refreshAllUI();
-    }
-
-    function switchMode(mode) {
-      [btnModeCraft, btnModeInventory, btnModeSettings].forEach(b => b.classList.remove("active"));
-      [sectionCraft, sectionInventory, sectionSettings].forEach(s => s.classList.add("hidden"));
-
-      if (mode === "craft") {
-        btnModeCraft.classList.add("active");
-        sectionCraft.classList.remove("hidden");
-        updateCraftView();
-      } else if (mode === "inventory") {
-        btnModeInventory.classList.add("active");
-        sectionInventory.classList.remove("hidden");
-        renderInventoryUI();
-      } else if (mode === "settings") {
-        btnModeSettings.classList.add("active");
-        sectionSettings.classList.remove("hidden");
-        renderSettingsUI();
+    function saveAllData() {
+      try {
+        localStorage.setItem(KEY_ITEMS, JSON.stringify(catalogItems));
+        localStorage.setItem(KEY_MEMBERS, JSON.stringify(members));
+        localStorage.setItem(KEY_RECORDS, JSON.stringify(records));
+      } catch (e) {
+        showToast('保存に失敗しました', 'error');
       }
     }
 
-    function refreshAllUI() {
-      invUserNameDisplay.textContent = currentUserName;
-      renderCategoryTabs();
-      renderItemSelectOptions();
-      updateCraftView();
-      renderInventoryUI();
-      renderSettingsUI();
+    function formatYen(num) { return '¥' + Math.round(Number(num || 0)).toLocaleString('ja-JP'); }
+    function formatDate(isoStr) {
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return '-';
+      const p = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
     }
-
-    /* ----------------------------------
-       メンバー管理
-    ---------------------------------- */
-    function renderUserSelect() {
-      userSelect.innerHTML = "";
-      Object.keys(membersData).forEach(name => {
-        const opt = document.createElement("option");
-        opt.value = name;
-        opt.textContent = name;
-        if (name === currentUserName) opt.selected = true;
-        userSelect.appendChild(opt);
-      });
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
-
-    function addUser() {
-      const name = prompt("追加するメンバーの名前を入力してください:");
-      if (name && name.trim()) {
-        const cleanName = name.trim();
-        if (!membersData[cleanName]) {
-          membersData[cleanName] = {};
-          currentUserName = cleanName;
-          saveData();
-          renderUserSelect();
-          refreshAllUI();
-        } else {
-          alert("その名前はすでに存在します。");
-        }
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `toast-enter px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold shadow-lg ${type === 'error' ? 'bg-rose-500 text-white' : 'bg-slate-800 text-white'}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s ease'; setTimeout(() => el.remove(), 260); }, 2400);
+    }
+    function updateBadge() {
+      const unpaidCount = records.filter(r => r.status !== 'paid').length;
+      const badge = document.getElementById('unpaid-badge');
+      badge.textContent = String(unpaidCount);
+      badge.classList.toggle('hidden', unpaidCount === 0);
+    }
+    function switchTab(tab) {
+      if (tab !== 'settings' && isSettingsUnlocked) {
+        isSettingsUnlocked = false;
+        const root = document.getElementById('settings-root');
+        if (root) root.innerHTML = '';
       }
-    }
-
-    function deleteUser() {
-      const keys = Object.keys(membersData);
-      if (keys.length <= 1) return alert("最後の1人は削除できません。");
-      if (confirm(`「${currentUserName}」さんを削除しますか？`)) {
-        delete membersData[currentUserName];
-        currentUserName = Object.keys(membersData)[0];
-        saveData();
-        renderUserSelect();
-        refreshAllUI();
-      }
-    }
-
-    /* ----------------------------------
-       クラフト計算 ＆ カテゴリー絞り込み
-    ---------------------------------- */
-    function renderCategoryTabs() {
-      categoryTabBar.innerHTML = "";
-     
-      const allBtn = document.createElement("button");
-      allBtn.className = `tab-btn ${currentCategoryFilter === 'ALL' ? 'active' : ''}`;
-      allBtn.textContent = "ALL";
-      allBtn.addEventListener("click", () => {
-        currentCategoryFilter = "ALL";
-        renderCategoryTabs();
-        renderItemSelectOptions();
+      ['calc', 'pay', 'settings'].forEach(k => {
+        document.getElementById(`page-${k}`).classList.toggle('hidden', k !== tab);
+        document.getElementById(`tab-${k}`).className = k === tab
+          ? 'btn-bouncy flex-1 md:flex-none whitespace-nowrap px-4 py-2 text-xs sm:text-sm font-bold rounded-full bg-white text-sky-600 shadow-sm shadow-sky-200/60 flex items-center justify-center gap-1.5'
+          : 'btn-bouncy flex-1 md:flex-none whitespace-nowrap px-4 py-2 text-xs sm:text-sm font-bold rounded-full text-slate-500 hover:text-sky-600 flex items-center justify-center gap-1.5';
       });
-      categoryTabBar.appendChild(allBtn);
-
-      categories.forEach(cat => {
-        const btn = document.createElement("button");
-        btn.className = `tab-btn ${currentCategoryFilter === cat ? 'active' : ''}`;
-        btn.textContent = cat;
-        btn.addEventListener("click", () => {
-          currentCategoryFilter = cat;
-          renderCategoryTabs();
-          renderItemSelectOptions();
-        });
-        categoryTabBar.appendChild(btn);
-      });
+      if (tab === 'calc') { renderMemberPills(); renderCalcItems(); renderExtraRows(); calculateCurrent(); }
+      else if (tab === 'pay') { renderFilterOptions(); renderPayPage(); }
+      else { renderSettingsTab(); }
     }
-
-    function renderItemSelectOptions() {
-      itemSelect.innerHTML = "";
-
-      const filteredRecipes = recipes.map((r, originalIdx) => ({ ...r, originalIdx }))
-        .filter(r => currentCategoryFilter === "ALL" || r.category === currentCategoryFilter);
-
-      if (filteredRecipes.length === 0) {
-        itemSelect.innerHTML = `<option value="">-- レシピがありません --</option>`;
-        selectedItemCategory.textContent = "分類: なし";
+    function renderMemberPills() {
+      const container = document.getElementById('member-pills');
+      const warning = document.getElementById('no-member-warning');
+      if (members.length === 0) { container.innerHTML = ''; warning.classList.remove('hidden'); selectedMember = ''; document.getElementById('summary-member-badge').textContent = '未選択'; return; }
+      warning.classList.add('hidden');
+      if (!members.includes(selectedMember)) selectedMember = members[0];
+      container.innerHTML = members.map(name => `<button type="button" data-member="${escapeHtml(name)}" class="member-pill btn-bouncy px-5 py-2.5 rounded-full text-sm font-bold border-2 transition-all ${name === selectedMember ? 'bg-sky-400 text-white border-sky-400 shadow-md shadow-sky-200/80' : 'bg-white text-slate-600 border-sky-100 hover:border-sky-300 hover:text-sky-600'}">${escapeHtml(name)}</button>`).join('');
+      document.getElementById('summary-member-badge').textContent = selectedMember || '未選択';
+    }
+    document.addEventListener('click', e => {
+      const pill = e.target.closest('.member-pill');
+      if (pill) { selectedMember = pill.dataset.member || ''; renderMemberPills(); }
+      const payBtn = e.target.closest('.pay-member-btn');
+      if (payBtn && !payBtn.disabled) openPayConfirmModal(payBtn.dataset.payMember || '');
+    });
+    function renderCalcItems() {
+      const container = document.getElementById('calc-items-container');
+      container.innerHTML = catalogItems.map(item => {
+        const qty = Math.max(0, parseInt(calcQuantities[item.id], 10) || 0);
+        return `<div class="p-4 sm:p-5 rounded-3xl bg-sky-50/60 border border-sky-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div><div class="flex flex-wrap items-center gap-2"><span class="font-bold text-slate-700 text-base">${escapeHtml(item.name)}</span><span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-sky-500 border border-sky-100 tabular-nums">1${escapeHtml(item.unit || '箇所')} ${formatYen(item.unitPrice)}</span></div><p class="text-sm font-bold text-sky-500 mt-1 tabular-nums">小計: <span id="item-subtotal-${escapeHtml(item.id)}">${formatYen(qty * item.unitPrice)}</span></p></div><div class="flex items-center gap-2 self-end sm:self-center"><button type="button" onclick="adjustItemQty('${escapeHtml(item.id)}', -1)" class="btn-bouncy w-10 h-10 rounded-full bg-white border border-sky-200 text-sky-500 font-bold text-lg">−</button><input type="number" id="item-qty-${escapeHtml(item.id)}" value="${qty}" min="0" oninput="setItemQty('${escapeHtml(item.id)}', this.value)" class="w-16 h-10 text-center text-lg font-bold tabular-nums bg-white border border-sky-200 rounded-full text-slate-700 outline-none"><button type="button" onclick="adjustItemQty('${escapeHtml(item.id)}', 1)" class="btn-bouncy w-10 h-10 rounded-full bg-sky-400 text-white font-bold text-lg">＋</button></div></div>`;
+      }).join('');
+    }
+    function adjustItemQty(id, d) { setItemQty(id, (parseInt(calcQuantities[id], 10) || 0) + d); }
+    function setItemQty(id, v) {
+      const next = Math.max(0, parseInt(v, 10) || 0);
+      calcQuantities[id] = next;
+      const input = document.getElementById(`item-qty-${id}`);
+      if (input && String(input.value) !== String(next)) input.value = String(next);
+      const item = catalogItems.find(i => i.id === id);
+      const subEl = document.getElementById(`item-subtotal-${id}`);
+      if (item && subEl) subEl.textContent = formatYen(next * item.unitPrice);
+      calculateCurrent();
+    }
+    function addCustomRow() { extraRows.push({ id: 'extra_' + Date.now(), name: '', unitPrice: 0, qty: 1 }); renderExtraRows(); calculateCurrent(); }
+    function removeCustomRow(id) { extraRows = extraRows.filter(r => r.id !== id); renderExtraRows(); calculateCurrent(); }
+    function updateCustomRow(id, f, v) {
+      const r = extraRows.find(x => x.id === id);
+      if (!r) return;
+      if (f === 'name') r.name = v;
+      if (f === 'unitPrice') r.unitPrice = Math.max(0, Number(v) || 0);
+      if (f === 'qty') r.qty = Math.max(0, parseInt(v, 10) || 0);
+      calculateCurrent();
+    }
+    function renderExtraRows() {
+      const c = document.getElementById('extra-rows-container');
+      document.getElementById('extra-rows-empty').classList.toggle('hidden', extraRows.length > 0);
+      c.innerHTML = extraRows.map(r => `<div class="p-3.5 rounded-2xl bg-sky-50/50 border border-sky-100 grid grid-cols-12 gap-2 items-center"><input type="text" placeholder="項目名" value="${escapeHtml(r.name)}" oninput="updateCustomRow('${r.id}','name',this.value)" class="col-span-5 px-3 py-2 text-xs sm:text-sm bg-white border border-sky-200 rounded-xl outline-none"><input type="number" placeholder="単価" min="0" value="${r.unitPrice || ''}" oninput="updateCustomRow('${r.id}','unitPrice',this.value)" class="col-span-3 px-2.5 py-2 text-xs sm:text-sm tabular-nums bg-white border border-sky-200 rounded-xl outline-none"><input type="number" placeholder="数" min="0" value="${r.qty}" oninput="updateCustomRow('${r.id}','qty',this.value)" class="col-span-2 px-2 py-2 text-xs sm:text-sm text-center tabular-nums bg-white border border-sky-200 rounded-xl outline-none"><button type="button" onclick="removeCustomRow('${r.id}')" class="col-span-2 py-2 text-xs font-bold text-rose-500 bg-rose-50 rounded-xl">削除</button></div>`).join('');
+    }
+    function getCurrentLines() {
+      const lines = [];
+      catalogItems.forEach(item => { const qty = Math.max(0, parseInt(calcQuantities[item.id], 10) || 0); if (qty > 0) lines.push({ name: item.name, unitPrice: item.unitPrice, qty, subtotal: qty * item.unitPrice }); });
+      extraRows.forEach(r => { const qty = Math.max(0, parseInt(r.qty, 10) || 0); const unitPrice = Math.max(0, Number(r.unitPrice) || 0); if (qty > 0 && unitPrice > 0) lines.push({ name: r.name.trim() || 'その他明細', unitPrice, qty, subtotal: qty * unitPrice }); });
+      return lines;
+    }
+    function calculateCurrent() {
+      const lines = getCurrentLines();
+      const total = lines.reduce((s, l) => s + l.subtotal, 0);
+      document.getElementById('summary-breakdown').innerHTML = lines.length ? lines.map(l => `<div class="flex justify-between text-xs sm:text-sm text-slate-600"><span class="truncate pr-2">${escapeHtml(l.name)} × ${l.qty}</span><span class="font-bold tabular-nums">${formatYen(l.subtotal)}</span></div>`).join('') : '<p class="text-xs text-slate-400">まだ入力がありません。</p>';
+      document.getElementById('summary-total').textContent = formatYen(total);
+      document.getElementById('summary-salary').textContent = formatYen(Math.round(total * SALARY_RATE));
+    }
+    function resetCalcForm() { calcQuantities = {}; extraRows = []; renderCalcItems(); renderExtraRows(); calculateCurrent(); }
+    function saveRecord() {
+      if (!selectedMember) return showToast('メンバーを選択してください', 'error');
+      const lines = getCurrentLines();
+      if (!lines.length) return showToast('数量または明細を入力してください', 'error');
+      const total = lines.reduce((s, l) => s + l.subtotal, 0);
+      records.unshift({ id: 'rec_' + Date.now(), createdAt: new Date().toISOString(), member: selectedMember, lines, total, salary: Math.round(total * SALARY_RATE), status: 'unpaid', paidAt: null });
+      saveAllData(); updateBadge(); resetCalcForm(); showToast(`${selectedMember}さんのお給料を保存しました`);
+    }
+    function renderFilterOptions() {
+      const sel = document.getElementById('filter-member');
+      const cur = sel.value;
+      const names = Array.from(new Set([...members, ...records.map(r => r.member)]));
+      sel.innerHTML = `<option value="all">すべてのメンバー</option>` + names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+      if (names.includes(cur)) sel.value = cur;
+    }
+    function renderPayPage() {
+      updateBadge();
+      const unpaid = records.filter(r => r.status !== 'paid');
+      const paid = records.filter(r => r.status === 'paid');
+      document.getElementById('kpi-unpaid-total').textContent = formatYen(unpaid.reduce((s, r) => s + (Number(r.salary) || 0), 0));
+      document.getElementById('kpi-paid-count').textContent = `${paid.length}件`;
+      const names = Array.from(new Set([...members, ...records.map(r => r.member)]));
+      document.getElementById('member-cards-grid').innerHTML = names.map(name => {
+        const mine = unpaid.filter(r => r.member === name);
+        const sum = mine.reduce((s, r) => s + (Number(r.salary) || 0), 0);
+        return `<div class="fluffy-card rounded-3xl p-5 flex flex-col justify-between gap-4"><div><div class="flex items-center justify-between"><span class="font-bold text-slate-700 text-base">${escapeHtml(name)}</span><span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-500 border border-sky-100 tabular-nums">未払い ${mine.length}件</span></div><p class="text-2xl font-bold text-sky-500 tabular-nums mt-2">${formatYen(sum)}</p></div><button type="button" data-pay-member="${escapeHtml(name)}" ${sum === 0 ? 'disabled' : ''} class="pay-member-btn btn-bouncy w-full py-2.5 rounded-full text-xs font-bold ${sum === 0 ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-emerald-300 hover:bg-emerald-400 text-emerald-950'}">まとめてお支払い済にする</button></div>`;
+      }).join('');
+      const fm = document.getElementById('filter-member').value;
+      const fs = document.getElementById('filter-status').value;
+      const filtered = records.filter(r => (fm === 'all' || r.member === fm) && (fs === 'all' || r.status === fs));
+      document.getElementById('history-count-badge').textContent = `${filtered.length}件`;
+      document.getElementById('history-empty').classList.toggle('hidden', filtered.length > 0);
+      document.getElementById('history-tbody').innerHTML = filtered.map(r => {
+        const summaryText = (r.lines || []).map(l => `${l.name}×${l.qty}`).join('、') || '-';
+        const isPaid = r.status === 'paid';
+        return `<tr class="hover:bg-sky-50/40"><td class="px-5 py-3.5 text-xs text-slate-500 whitespace-nowrap tabular-nums">${formatDate(r.createdAt)}</td><td class="px-5 py-3.5 font-bold text-slate-700 whitespace-nowrap">${escapeHtml(r.member)}</td><td class="px-5 py-3.5 text-xs text-slate-600">${escapeHtml(summaryText)}</td><td class="px-5 py-3.5 text-right font-bold text-slate-700 tabular-nums whitespace-nowrap">${formatYen(r.total)}</td><td class="px-5 py-3.5 text-right font-bold text-sky-500 tabular-nums whitespace-nowrap">${formatYen(r.salary)}</td><td class="px-5 py-3.5 text-center whitespace-nowrap">${isPaid ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">支払済</span>' : '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-600">未払い</span>'}</td><td class="px-5 py-3.5 text-right whitespace-nowrap space-x-1.5">${isPaid ? `<button type="button" onclick="requestAuth('revert','${r.id}')" class="btn-bouncy px-3 py-1 rounded-full text-xs font-bold text-slate-500 bg-slate-100">未払いに戻す</button>` : ''}<button type="button" onclick="requestAuth('edit','${r.id}')" class="btn-bouncy px-3 py-1 rounded-full text-xs font-bold text-sky-600 bg-sky-50">訂正</button></td></tr>`;
+      }).join('');
+    }
+    function openPayConfirmModal(name) {
+      payTargetMember = name;
+      const mine = records.filter(r => r.member === name && r.status !== 'paid');
+      document.getElementById('pay-modal-title').textContent = `${name}さんをお支払い済みにしますか？`;
+      document.getElementById('pay-modal-desc').textContent = `未払い ${mine.length}件（合計 ${formatYen(mine.reduce((s, r) => s + (Number(r.salary) || 0), 0))}）を支払済みにします。`;
+      const m = document.getElementById('modal-pay-confirm'); m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closePayConfirmModal() { payTargetMember = null; const m = document.getElementById('modal-pay-confirm'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function executeMemberPayment() {
+      if (!payTargetMember) return;
+      const now = new Date().toISOString();
+      records.forEach(r => { if (r.member === payTargetMember && r.status !== 'paid') { r.status = 'paid'; r.paidAt = now; } });
+      saveAllData(); closePayConfirmModal(); renderPayPage(); showToast(`${payTargetMember}さんをお支払い済みにしました`);
+    }
+    function requestAuth(type, recordId = null) {
+      pendingAuthAction = { type, recordId };
+      document.getElementById('auth-password-input').value = '';
+      document.getElementById('auth-error-msg').classList.add('hidden');
+      const m = document.getElementById('modal-password'); m.classList.remove('hidden'); m.classList.add('flex');
+      setTimeout(() => document.getElementById('auth-password-input').focus(), 50);
+    }
+    function closePasswordModal() { pendingAuthAction = null; const m = document.getElementById('modal-password'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function submitPasswordAuth(e) {
+      e.preventDefault();
+      if (document.getElementById('auth-password-input').value !== ADMIN_PASSWORD) return document.getElementById('auth-error-msg').classList.remove('hidden');
+      const action = pendingAuthAction; closePasswordModal(); if (!action) return;
+      if (action.type === 'settings') { isSettingsUnlocked = true; renderSettingsTab(); }
+      else if (action.type === 'edit') openEditModal(action.recordId);
+      else if (action.type === 'revert') { const r = records.find(x => x.id === action.recordId); if (r) { r.status = 'unpaid'; r.paidAt = null; saveAllData(); renderPayPage(); showToast('未払いに戻しました'); } }
+    }
+    function openEditModal(id) {
+      const r = records.find(x => x.id === id); if (!r) return;
+      editingRecordId = id; editingLines = JSON.parse(JSON.stringify(r.lines || []));
+      const sel = document.getElementById('edit-member');
+      const names = Array.from(new Set([...members, r.member]));
+      sel.innerHTML = names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+      sel.value = r.member; document.getElementById('edit-status').value = r.status || 'unpaid';
+      renderEditLines();
+      const m = document.getElementById('modal-edit'); m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeEditModal() { editingRecordId = null; editingLines = []; const m = document.getElementById('modal-edit'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function renderEditLines() {
+      document.getElementById('edit-items-list').innerHTML = editingLines.map((l, i) => `<div class="p-3 rounded-2xl bg-sky-50/60 border border-sky-100 grid grid-cols-12 gap-2 items-center text-xs"><input type="text" value="${escapeHtml(l.name)}" oninput="updateEditLine(${i},'name',this.value)" class="col-span-5 px-2.5 py-1.5 bg-white border border-sky-200 rounded-xl outline-none"><input type="number" min="0" value="${l.unitPrice}" oninput="updateEditLine(${i},'unitPrice',this.value)" class="col-span-4 px-2 py-1.5 bg-white border border-sky-200 rounded-xl tabular-nums outline-none"><input type="number" min="0" value="${l.qty}" oninput="updateEditLine(${i},'qty',this.value)" class="col-span-3 px-2 py-1.5 bg-white border border-sky-200 rounded-xl text-center tabular-nums outline-none"></div>`).join('');
+      updateEditPreview();
+    }
+    function updateEditLine(i, f, v) { const l = editingLines[i]; if (!l) return; if (f === 'name') l.name = v; if (f === 'unitPrice') l.unitPrice = Math.max(0, Number(v) || 0); if (f === 'qty') l.qty = Math.max(0, parseInt(v, 10) || 0); updateEditPreview(); }
+    function updateEditPreview() {
+      const total = editingLines.reduce((s, l) => s + (Number(l.unitPrice) || 0) * (parseInt(l.qty, 10) || 0), 0);
+      document.getElementById('edit-preview-total').textContent = formatYen(total);
+      document.getElementById('edit-preview-salary').textContent = formatYen(Math.round(total * SALARY_RATE));
+    }
+    function saveEditedRecord(e) {
+      e.preventDefault();
+      const r = records.find(x => x.id === editingRecordId); if (!r) return;
+      const lines = editingLines.map(l => ({ name: (l.name || '明細').trim(), unitPrice: Math.max(0, Number(l.unitPrice) || 0), qty: Math.max(0, parseInt(l.qty, 10) || 0) })).filter(l => l.qty > 0 && l.unitPrice > 0).map(l => ({ ...l, subtotal: l.unitPrice * l.qty }));
+      const total = lines.reduce((s, l) => s + l.subtotal, 0);
+      r.member = document.getElementById('edit-member').value; r.lines = lines; r.total = total; r.salary = Math.round(total * SALARY_RATE);
+      r.status = document.getElementById('edit-status').value; r.paidAt = r.status === 'paid' ? (r.paidAt || new Date().toISOString()) : null;
+      saveAllData(); closeEditModal(); renderPayPage(); showToast('記録を更新しました');
+    }
+    function deleteEditingRecord() { records = records.filter(x => x.id !== editingRecordId); saveAllData(); closeEditModal(); renderPayPage(); showToast('記録を削除しました'); }
+    function renderSettingsTab() {
+      const root = document.getElementById('settings-root');
+      if (!isSettingsUnlocked) {
+        root.innerHTML = `<div class="fluffy-card rounded-3xl p-8 text-center max-w-md mx-auto space-y-4"><h2 class="text-lg font-bold text-slate-700">メンバー・設定はロックされています</h2><p class="text-xs text-slate-500">単価やメンバーの変更には管理者パスワードが必要です。</p><button type="button" onclick="requestAuth('settings')" class="btn-bouncy px-6 py-3 rounded-full bg-sky-400 hover:bg-sky-500 text-white font-bold text-sm">パスワードを入力して開く</button></div>`;
         return;
       }
-
-      filteredRecipes.forEach(r => {
-        const opt = document.createElement("option");
-        opt.value = r.originalIdx;
-        opt.textContent = r.name;
-        itemSelect.appendChild(opt);
-      });
-
-      updateCraftView();
+      root.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-6"><div class="fluffy-card rounded-3xl p-6 space-y-4"><h2 class="text-base font-bold text-slate-700">メンバー管理</h2><div class="flex gap-2"><input type="text" id="new-member-input" placeholder="新しいメンバー名" class="flex-1 px-4 py-2 text-sm bg-sky-50/70 border border-sky-200 rounded-full outline-none"><button type="button" onclick="addMember()" class="btn-bouncy px-4 py-2 rounded-full bg-sky-400 text-white text-xs font-bold">追加</button></div><div class="flex flex-wrap gap-2">${members.map((m, idx) => `<span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-sky-50 border border-sky-200 text-xs font-bold text-slate-700">${escapeHtml(m)}<button type="button" onclick="removeMember(${idx})" class="text-rose-400">×</button></span>`).join('')}</div></div><div class="fluffy-card rounded-3xl p-6 space-y-4"><h2 class="text-base font-bold text-slate-700">単価設定</h2><div class="space-y-2.5">${catalogItems.map(item => `<div class="p-3 rounded-2xl bg-sky-50/60 border border-sky-100 flex items-center justify-between gap-2"><span class="text-sm font-bold text-slate-700">${escapeHtml(item.name)}</span><div class="flex items-center gap-1.5"><input type="number" min="0" value="${item.unitPrice}" onchange="updateCatalogPrice('${escapeHtml(item.id)}',this.value)" class="w-28 px-3 py-1.5 text-sm text-right tabular-nums bg-white border border-sky-200 rounded-xl outline-none"><span class="text-xs text-slate-500">円</span></div></div>`).join('')}</div></div></div>`;
     }
+    function addMember() { const i = document.getElementById('new-member-input'); const n = (i?.value || '').trim(); if (!n || members.includes(n)) return; members.push(n); saveAllData(); renderSettingsTab(); showToast(`${n}さんを追加しました`); }
+    function removeMember(idx) { members.splice(idx, 1); saveAllData(); renderSettingsTab(); }
+    function updateCatalogPrice(id, v) { const item = catalogItems.find(x => x.id === id); if (!item) return; item.unitPrice = Math.max(0, Number(v) || 0); saveAllData(); showToast('単価を更新しました'); }
 
-    function updateCraftView() {
-      ingredientList.innerHTML = "";
-      const idx = itemSelect.value;
-
-      if (idx === "" || !recipes[idx]) {
-        ingredientList.innerHTML = `<li class="empty-msg">「設定」タブからレシピを登録してください。</li>`;
-        selectedItemCategory.textContent = "分類: なし";
-        return;
-      }
-
-      const recipe = recipes[idx];
-      selectedItemCategory.textContent = `分類: ${recipe.category || '未分類'}`;
-
-      const count = parseInt(itemCount.value) || 1;
-      const userStock = membersData[currentUserName] || {};
-
-      recipe.ingredients.forEach(ing => {
-        const totalReq = ing.amount * count;
-        const currentStock = userStock[ing.name] || 0;
-        const diff = currentStock - totalReq;
-        const isEnough = diff >= 0;
-        const loc = materials[ing.name] || "未登録";
-
-        const li = document.createElement("li");
-        li.className = "ingredient-item";
-        li.innerHTML = `
-          <div class="ingredient-main">
-            <span>${ing.name}</span>
-            <span style="color: var(--dark-blue);">必要: x${totalReq}</span>
-          </div>
-          <div class="ingredient-status">
-            <span>${currentUserName}の所持: ${currentStock}個</span>
-            <span class="${isEnough ? 'stock-ok' : 'stock-short'}">
-              ${isEnough ? '✅ 作成可能' : `❌ 不足: ${Math.abs(diff)}個`}
-            </span>
-          </div>
-          <div style="font-size: 0.8rem; color: var(--text-sub); margin-top: 4px;">📍 入手場所: ${loc}</div>
-        `;
-        ingredientList.appendChild(li);
-      });
-    }
-
-    /* ----------------------------------
-       インベントリ管理
-    ---------------------------------- */
-    function renderInventoryUI() {
-      inventoryContainer.innerHTML = "";
-      const matNames = Object.keys(materials);
-
-      if (matNames.length === 0) {
-        inventoryContainer.innerHTML = `<div class="empty-msg" style="grid-column: 1/-1;">「設定」タブから素材を登録してください。</div>`;
-        return;
-      }
-
-      const userStock = membersData[currentUserName] || {};
-
-      matNames.forEach(matName => {
-        const stock = userStock[matName] || 0;
-        const loc = materials[matName];
-
-        const card = document.createElement("div");
-        card.className = "inv-item";
-        card.innerHTML = `
-          <div style="font-weight: 900; color: var(--dark-blue);">${matName}</div>
-          <div style="font-size: 0.8rem; color: var(--text-sub);">📍 ${loc}</div>
-          <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
-            <label style="font-size: 0.85rem; font-weight: 700;">所持数:</label>
-            <input type="number" min="0" value="${stock}" style="width: 100%; text-align: right;">
-          </div>
-        `;
-
-        card.querySelector("input").addEventListener("input", (e) => {
-          const val = parseInt(e.target.value) || 0;
-          if (!membersData[currentUserName]) membersData[currentUserName] = {};
-          membersData[currentUserName][matName] = val;
-          saveData();
-        });
-
-        inventoryContainer.appendChild(card);
-      });
-    }
-
-    /* ----------------------------------
-       設定機能 (分類・素材・レシピ)
-    ---------------------------------- */
-    // 分類追加・削除
-    function addCategory() {
-      const name = newCatName.value.trim();
-      if (!name) return alert("分類名を入力してください。");
-      if (categories.includes(name)) return alert("すでに存在する分類です。");
-
-      categories.push(name);
-      saveData();
-      newCatName.value = "";
-      refreshAllUI();
-    }
-
-    function deleteCategory(catName) {
-      if (confirm(`分類「${catName}」を削除しますか？`)) {
-        categories = categories.filter(c => c !== catName);
-        saveData();
-        refreshAllUI();
-      }
-    }
-
-    // 素材追加・削除
-    function addMaterial() {
-      const name = newMatName.value.trim();
-      const loc = newMatLoc.value.trim() || "情報なし";
-      if (!name) return alert("素材名を入力してください。");
-
-      materials[name] = loc;
-      saveData();
-      newMatName.value = "";
-      newMatLoc.value = "";
-      refreshAllUI();
-    }
-
-    function deleteMaterial(name) {
-      if (confirm(`素材「${name}」を削除しますか？`)) {
-        delete materials[name];
-        saveData();
-        refreshAllUI();
-      }
-    }
-
-    // レシピ素材行
-    function createRecipeIngRow() {
-      const div = document.createElement("div");
-      div.className = "recipe-ing-row";
-      let optionsHtml = Object.keys(materials).map(m => `<option value="${m}">${m}</option>`).join("");
-      if (!optionsHtml) optionsHtml = `<option value="">(素材未登録)</option>`;
-
-      div.innerHTML = `
-        <select class="ing-select" style="flex: 2;">${optionsHtml}</select>
-        <input type="number" class="ing-amount" placeholder="個数" value="1" min="1" style="flex: 1;">
-        <button class="btn btn-danger" style="padding: 6px 10px;">✕</button>
-      `;
-
-      div.querySelector(".btn-danger").addEventListener("click", () => div.remove());
-      recipeIngInputs.appendChild(div);
-    }
-
-    // レシピ追加・削除
-    function addRecipe() {
-      const name = newRecipeName.value.trim();
-      const category = newRecipeCategory.value;
-      if (!name) return alert("完成アイテム名を入力してください。");
-
-      const ingRows = recipeIngInputs.querySelectorAll(".recipe-ing-row");
-      const ingredients = [];
-
-      ingRows.forEach(row => {
-        const matName = row.querySelector(".ing-select").value;
-        const amount = parseInt(row.querySelector(".ing-amount").value) || 1;
-        if (matName) ingredients.push({ name: matName, amount });
-      });
-
-      if (ingredients.length === 0) return alert("素材を1つ以上追加してください。");
-
-      recipes.push({ name, category, ingredients });
-      saveData();
-
-      newRecipeName.value = "";
-      recipeIngInputs.innerHTML = "";
-      createRecipeIngRow();
-      refreshAllUI();
-    }
-
-    function deleteRecipe(idx) {
-      if (confirm(`レシピ「${recipes[idx].name}」を削除しますか？`)) {
-        recipes.splice(idx, 1);
-        saveData();
-        refreshAllUI();
-      }
-    }
-
-    // 設定画面UI更新
-    function renderSettingsUI() {
-      // 分類テーブル
-      categoryTableBody.innerHTML = "";
-      categories.forEach(cat => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><strong>${cat}</strong></td>
-          <td><button class="btn btn-danger" style="padding: 4px 8px; font-size: 0.75rem;">削除</button></td>
-        `;
-        tr.querySelector(".btn-danger").addEventListener("click", () => deleteCategory(cat));
-        categoryTableBody.appendChild(tr);
-      });
-
-      // 素材テーブル
-      materialTableBody.innerHTML = "";
-      Object.keys(materials).forEach(name => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><strong>${name}</strong></td>
-          <td><button class="btn btn-danger" style="padding: 4px 8px; font-size: 0.75rem;">削除</button></td>
-        `;
-        tr.querySelector(".btn-danger").addEventListener("click", () => deleteMaterial(name));
-        materialTableBody.appendChild(tr);
-      });
-
-      // レシピテーブル
-      recipeTableBody.innerHTML = "";
-      recipes.forEach((r, idx) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><strong>${r.name}</strong></td>
-          <td><span style="font-size:0.75rem; background: var(--main-pink); padding: 2px 6px; border-radius: 6px;">${r.category || '未分類'}</span></td>
-          <td><button class="btn btn-danger" style="padding: 4px 8px; font-size: 0.75rem;">削除</button></td>
-        `;
-        tr.querySelector(".btn-danger").addEventListener("click", () => deleteRecipe(idx));
-        recipeTableBody.appendChild(tr);
-      });
-
-      // レシピ登録フォーム内の分類プルダウン更新
-      newRecipeCategory.innerHTML = categories.map(c => `<option value="${c}">${c}</option>`).join("");
-
-      // レシピ登録フォーム内の素材プルダウン更新
-      const selects = recipeIngInputs.querySelectorAll(".ing-select");
-      let optionsHtml = Object.keys(materials).map(m => `<option value="${m}">${m}</option>`).join("");
-      if (!optionsHtml) optionsHtml = `<option value="">(素材未登録)</option>`;
-
-      selects.forEach(sel => {
-        const curVal = sel.value;
-        sel.innerHTML = optionsHtml;
-        sel.value = curVal;
-      });
-    }
-
-    init();
+    loadAllData(); updateBadge(); switchTab('calc');
   </script>
 </body>
 </html>
