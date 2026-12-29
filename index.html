@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <title>修理・カスタム 給料管理シート</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Zen Maru Gothic with safe fallback) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -18,6 +20,7 @@
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
+    /* すりガラス風カード */
     .fluffy-card {
       background: rgba(255, 255, 255, 0.85);
       backdrop-filter: blur(12px);
@@ -25,6 +28,7 @@
       border: 1.5px solid #e0f2fe;
       box-shadow: 0 10px 30px -10px rgba(125, 211, 252, 0.25), 0 4px 12px -4px rgba(186, 230, 253, 0.3);
     }
+    /* ぷっくりボタン */
     .btn-bouncy {
       transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease;
     }
@@ -42,6 +46,7 @@
       to { transform: translateY(0); opacity: 1; }
     }
     .toast-enter { animation: slideUp 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    /* 数値入力スピナー非表示 */
     input[type=number]::-webkit-inner-spin-button,
     input[type=number]::-webkit-outer-spin-button {
       -webkit-appearance: none;
@@ -102,7 +107,7 @@
     </div>
   </header>
 
-  <!-- メイン -->
+  <!-- メインコンテンツ -->
   <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
     <!-- Tab 1: 計算 -->
