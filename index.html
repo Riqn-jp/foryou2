@@ -172,16 +172,16 @@
 
             <!-- カスタム内のサブタブ（外装カスタム / 塗装カスタム）＋ 項目追加 -->
             <div id="custom-subtabs-section" class="hidden rounded-2xl bg-violet-50/70 border border-violet-200/80 p-4 space-y-3.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="inline-flex bg-white/90 border border-violet-200 p-1 rounded-full gap-1">
-                  <button type="button" id="custom-sub-exterior" onclick="setCustomSubMode('exterior')" class="btn-bouncy px-4 py-1.5 rounded-full text-xs font-bold transition-all">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div class="flex flex-col bg-white/90 border border-violet-200 p-1.5 rounded-2xl gap-1.5 w-full sm:w-52">
+                  <button type="button" id="custom-sub-exterior" onclick="setCustomSubMode('exterior')" class="btn-bouncy w-full px-4 py-2 rounded-xl text-xs font-bold transition-all text-left">
                     外装カスタム
                   </button>
-                  <button type="button" id="custom-sub-paint" onclick="setCustomSubMode('paint')" class="btn-bouncy px-4 py-1.5 rounded-full text-xs font-bold transition-all">
+                  <button type="button" id="custom-sub-paint" onclick="setCustomSubMode('paint')" class="btn-bouncy w-full px-4 py-2 rounded-xl text-xs font-bold transition-all text-left">
                     塗装カスタム
                   </button>
                 </div>
-                <button type="button" onclick="toggleAddCustomItemForm()" class="btn-bouncy px-3 py-1.5 rounded-full bg-violet-400 hover:bg-violet-500 text-white text-xs font-bold">
+                <button type="button" onclick="toggleAddCustomItemForm()" class="btn-bouncy px-3.5 py-2 rounded-full bg-violet-400 hover:bg-violet-500 text-white text-xs font-bold self-start">
                   ＋ この中に項目を追加
                 </button>
               </div>
@@ -868,6 +868,21 @@
       m.classList.remove('hidden'); m.classList.add('flex');
       setTimeout(() => document.getElementById('auth-password-input').focus(), 50);
     }
+    function renderLockedCard(containerId, tabLabel) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = `
+        <div class="fluffy-card rounded-3xl p-8 text-center max-w-md mx-auto space-y-4">
+          <div class="w-14 h-14 mx-auto rounded-full bg-sky-100 text-sky-500 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <h2 class="text-lg font-bold text-slate-700">${escapeHtml(tabLabel)}はロックされています</h2>
+          <p class="text-xs text-slate-500 leading-relaxed">右上のパスワード欄、または下のボタンから解除してください。<br>一度解除すると他のタブもすべてそのまま操作できます。</p>
+          <button type="button" onclick="openPasswordModal()" class="btn-bouncy px-6 py-3 rounded-full bg-sky-400 hover:bg-sky-500 text-white font-bold text-sm shadow-sm">パスワードを入力して解除</button>
+        </div>`;
+    }
     function closePasswordModal() {
       const m = document.getElementById('modal-password');
       m.classList.add('hidden'); m.classList.remove('flex');
@@ -1035,11 +1050,11 @@
         dispatchSec.classList.add('hidden');
 
         extBtn.className = customSubMode === 'exterior'
-          ? 'btn-bouncy px-4 py-1.5 rounded-full text-xs font-bold bg-violet-500 text-white shadow-sm'
-          : 'btn-bouncy px-4 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:text-violet-600';
+          ? 'btn-bouncy w-full px-4 py-2 rounded-xl text-xs font-bold bg-violet-500 text-white shadow-sm text-left'
+          : 'btn-bouncy w-full px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-violet-600 text-left';
         paintBtn.className = customSubMode === 'paint'
-          ? 'btn-bouncy px-4 py-1.5 rounded-full text-xs font-bold bg-fuchsia-500 text-white shadow-sm'
-          : 'btn-bouncy px-4 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:text-fuchsia-600';
+          ? 'btn-bouncy w-full px-4 py-2 rounded-xl text-xs font-bold bg-fuchsia-500 text-white shadow-sm text-left'
+          : 'btn-bouncy w-full px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-fuchsia-600 text-left';
 
         const form = document.getElementById('add-custom-item-form');
         const label = document.getElementById('add-custom-item-label');
@@ -1508,6 +1523,21 @@
       renderMaterialsPage();
     }
 
+    function deleteStoreTab(storeName) {
+      if (!storeTabs.includes(storeName)) return;
+      storeTabs = storeTabs.filter(t => t !== storeName);
+      if (activeStoreTab === storeName) {
+        activeStoreTab = 'すべて';
+      }
+      const storeInput = document.getElementById('mat-store');
+      if (storeInput && storeInput.value === storeName) {
+        storeInput.value = storeTabs[0] || '';
+      }
+      saveAllData();
+      renderMaterialsPage();
+      showToast(`素材屋「${storeName}」を削除しました`);
+    }
+
     function addStoreTab(e) {
       e.preventDefault();
       const input = document.getElementById('new-store-tab-input');
@@ -1563,17 +1593,17 @@
 
       document.getElementById('store-tabs-container').innerHTML = allStores.map(tabName => {
         const isActive = activeStoreTab === tabName;
-        return `<button type="button" onclick="selectStoreTab('${escapeHtml(tabName)}')" class="btn-bouncy px-4 py-2 rounded-full text-xs font-bold border transition-all ${isActive ? 'bg-violet-400 text-white border-violet-400 shadow-sm' : 'bg-white text-slate-600 border-sky-200 hover:border-violet-300'}">${escapeHtml(tabName)}</button>`;
+        const canDelete = tabName !== 'すべて' && storeTabs.includes(tabName);
+        return `
+          <div class="inline-flex items-center rounded-full border transition-all overflow-hidden ${isActive ? 'bg-violet-400 text-white border-violet-400 shadow-sm' : 'bg-white text-slate-600 border-sky-200 hover:border-violet-300'}">
+            <button type="button" onclick="selectStoreTab('${escapeHtml(tabName)}')" class="btn-bouncy px-4 py-2 text-xs font-bold">
+              ${escapeHtml(tabName)}
+            </button>
+            ${canDelete ? `<button type="button" onclick="deleteStoreTab('${escapeHtml(tabName)}')" title="削除" class="px-2 py-2 text-xs font-bold ${isActive ? 'text-white/90 hover:bg-violet-500' : 'text-rose-400 hover:bg-rose-50'}">×</button>` : ''}
+          </div>`;
       }).join('');
 
-      const defaultStoreForForm = activeStoreTab === 'すべて' ? (storeTabs[0] || 'ホームセンター') : activeStoreTab;
-      document.getElementById('mat-form-store-label').textContent = activeStoreTab;
-      const storeInput = document.getElementById('mat-store');
-      if (storeInput && document.activeElement !== storeInput) {
-        storeInput.value = defaultStoreForForm;
-      }
-      renderStoreFormSelectorTabs(storeInput ? storeInput.value : defaultStoreForForm);
-      // サジェスト更新
+      const defaultStoreForForm = activeStoreTab === 'すべて' ? (storeTabs[0] || '') : activeStoreTab;
       const nameSet = Array.from(new Set([...materials.map(m => m.name), ...matPresets.map(p => p.name)]));
       document.getElementById('mat-name-suggestions').innerHTML = nameSet.map(n => `<option value="${escapeHtml(n)}">`).join('');
 
