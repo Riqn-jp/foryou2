@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <title>修理・カスタム 給料管理シート</title>
+  <title>お給料管理帳（修理・カスタム・素材・資金管理）</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts (Zen Maru Gothic with safe fallback) -->
@@ -33,7 +33,7 @@
       transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease;
     }
     .btn-bouncy:active {
-      transform: scale(0.94);
+      transform: scale(0.95);
     }
     @keyframes floatSlow {
       0%, 100% { transform: translateY(0px) scale(1); }
@@ -73,9 +73,10 @@
   </div>
 
   <!-- ヘッダー -->
-  <header class="bg-white/75 backdrop-blur-md border-b border-sky-100 sticky top-0 z-30 shadow-sm shadow-sky-100/40">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-3">
+  <header class="bg-white/80 backdrop-blur-md border-b border-sky-100 sticky top-0 z-30 shadow-sm shadow-sky-100/40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3 space-y-3">
+      <!-- 上段: タイトル + 右上グローバルパスワード認証 -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-full bg-gradient-to-br from-sky-300 to-sky-400 text-white flex items-center justify-center shadow-md shadow-sky-200/70 shrink-0">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
@@ -84,36 +85,56 @@
           </div>
           <div>
             <h1 class="text-lg font-bold text-slate-700 leading-tight tracking-wide">お給料管理帳</h1>
-            <p class="text-[11px] text-sky-500 font-medium">自動計算・お給料 3割</p>
+            <p class="text-[11px] text-sky-500 font-medium">修理・カスタム給料 (3割＋出張全額) / 素材 / 店のお金</p>
           </div>
         </div>
 
-        <nav class="flex bg-sky-50/90 border border-sky-100 p-1.5 rounded-full w-full md:w-auto overflow-x-auto gap-1.5 shadow-inner">
-          <button id="tab-calc" onclick="switchTab('calc')" class="btn-bouncy flex-1 md:flex-none whitespace-nowrap px-4 py-2 text-xs sm:text-sm font-bold rounded-full bg-white text-sky-600 shadow-sm shadow-sky-200/60 flex items-center justify-center gap-1.5">
-            計算
-          </button>
-          <button id="tab-pay" onclick="switchTab('pay')" class="btn-bouncy flex-1 md:flex-none whitespace-nowrap px-4 py-2 text-xs sm:text-sm font-bold rounded-full text-slate-500 hover:text-sky-600 flex items-center justify-center gap-1.5">
-            <span>お支払い</span>
-            <span id="unpaid-badge" class="hidden bg-rose-300 text-white text-[11px] font-bold px-2 py-0.5 rounded-full leading-none tabular-nums shadow-sm">0</span>
-          </button>
-          <button id="tab-settings" onclick="switchTab('settings')" class="btn-bouncy flex-1 md:flex-none whitespace-nowrap px-4 py-2 text-xs sm:text-sm font-bold rounded-full text-slate-500 hover:text-sky-600 flex items-center justify-center gap-1.5">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-            <span>メンバー・設定</span>
-          </button>
-        </nav>
+        <!-- グローバルパスワード認証エリア -->
+        <div id="header-auth-area" class="flex items-center justify-end gap-2"></div>
       </div>
+
+      <!-- 下段: 5タブナビゲーション -->
+      <nav class="flex bg-sky-50/90 border border-sky-100 p-1.5 rounded-full w-full overflow-x-auto gap-1 shadow-inner">
+        <button id="tab-calc" onclick="switchTab('calc')" class="btn-bouncy flex-1 whitespace-nowrap px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-full bg-white text-sky-600 shadow-sm shadow-sky-200/60 flex items-center justify-center gap-1.5">
+          <span>計算</span>
+        </button>
+        <button id="tab-pay" onclick="switchTab('pay')" class="btn-bouncy flex-1 whitespace-nowrap px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-full text-slate-500 hover:text-sky-600 flex items-center justify-center gap-1.5">
+          <svg id="lock-icon-pay" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span>給料支払い</span>
+          <span id="unpaid-badge" class="hidden bg-rose-400 text-white text-[10px] font-bold px-2 py-0.5 rounded-full leading-none tabular-nums shadow-sm">0</span>
+        </button>
+        <button id="tab-materials" onclick="switchTab('materials')" class="btn-bouncy flex-1 whitespace-nowrap px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-full text-slate-500 hover:text-sky-600 flex items-center justify-center gap-1.5">
+          <svg id="lock-icon-materials" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span>素材購入</span>
+        </button>
+        <button id="tab-shop" onclick="switchTab('shop')" class="btn-bouncy flex-1 whitespace-nowrap px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-full text-slate-500 hover:text-sky-600 flex items-center justify-center gap-1.5">
+          <svg id="lock-icon-shop" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span>店のお金</span>
+        </button>
+        <button id="tab-settings" onclick="switchTab('settings')" class="btn-bouncy flex-1 whitespace-nowrap px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-full text-slate-500 hover:text-sky-600 flex items-center justify-center gap-1.5">
+          <svg id="lock-icon-settings" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span>メンバー・設定</span>
+        </button>
+      </nav>
     </div>
   </header>
 
   <!-- メインコンテンツ -->
-  <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
-    <!-- Tab 1: 計算 -->
+    <!-- ==================== Tab 1: 計算 ==================== -->
     <section id="page-calc" class="space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div class="lg:col-span-7 space-y-5">
+          <!-- ステップ1: メンバー選択 -->
           <div class="fluffy-card rounded-3xl p-5 sm:p-6">
             <label class="block text-sm font-bold text-slate-700 mb-3.5 flex items-center gap-2">
               <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-600 text-xs flex items-center justify-center font-bold">1</span>
@@ -125,22 +146,90 @@
             </p>
           </div>
 
-          <div class="fluffy-card rounded-3xl p-5 sm:p-6 space-y-4">
-            <div class="flex items-center justify-between">
+          <!-- ステップ2: 修理 or カスタム 選択 & 箇所入力 -->
+          <div class="fluffy-card rounded-3xl p-5 sm:p-6 space-y-5">
+            <div class="flex items-center justify-between flex-wrap gap-2">
               <h2 class="text-sm font-bold text-slate-700 flex items-center gap-2">
                 <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-600 text-xs flex items-center justify-center font-bold">2</span>
-                箇所数を入力
+                修理 または カスタム を選択
               </h2>
-              <span class="text-[11px] font-medium text-sky-400 bg-sky-50 px-2.5 py-1 rounded-full">商品は設定から追加・変更可能</span>
+              <span class="text-[11px] font-medium text-sky-400 bg-sky-50 px-2.5 py-1 rounded-full">先に選ぶと箇所が表示されます</span>
             </div>
+
+            <!-- セグメント切り替えボタン（修理 / カスタム） -->
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" id="mode-btn-repair" onclick="setWorkMode('repair')" class="btn-bouncy p-3.5 rounded-2xl border-2 text-center transition-all flex flex-col items-center gap-1">
+                <span class="text-xl">🔧</span>
+                <span class="font-bold text-sm">修理</span>
+                <span class="text-[11px] opacity-80">出張修理チェックあり</span>
+              </button>
+              <button type="button" id="mode-btn-custom" onclick="setWorkMode('custom')" class="btn-bouncy p-3.5 rounded-2xl border-2 text-center transition-all flex flex-col items-center gap-1">
+                <span class="text-xl">✨</span>
+                <span class="font-bold text-sm">カスタム</span>
+                <span class="text-[11px] opacity-80">外装・塗装カスタム選択</span>
+              </button>
+            </div>
+
+            <!-- カスタム内のサブタブ（外装カスタム / 塗装カスタム）＋ 項目追加 -->
+            <div id="custom-subtabs-section" class="hidden rounded-2xl bg-violet-50/70 border border-violet-200/80 p-4 space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="inline-flex bg-white/90 border border-violet-200 p-1 rounded-full gap-1">
+                  <button type="button" id="custom-sub-exterior" onclick="setCustomSubMode('exterior')" class="btn-bouncy px-4 py-1.5 rounded-full text-xs font-bold transition-all">
+                    外装カスタム
+                  </button>
+                  <button type="button" id="custom-sub-paint" onclick="setCustomSubMode('paint')" class="btn-bouncy px-4 py-1.5 rounded-full text-xs font-bold transition-all">
+                    塗装カスタム
+                  </button>
+                </div>
+                <button type="button" onclick="toggleAddCustomItemForm()" class="btn-bouncy px-3 py-1.5 rounded-full bg-violet-400 hover:bg-violet-500 text-white text-xs font-bold">
+                  ＋ この中に項目を追加
+                </button>
+              </div>
+
+              <form id="add-custom-item-form" onsubmit="addCustomItemFromCalc(event)" class="hidden bg-white/95 rounded-2xl p-3.5 border border-violet-200 space-y-2.5">
+                <p id="add-custom-item-label" class="text-xs font-bold text-violet-700">外装カスタムに新しい箇所を追加</p>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <input type="text" id="calc-new-item-name" placeholder="箇所名（例：エアロ、キャンディ塗装）" required class="sm:col-span-6 px-3 py-2 text-xs sm:text-sm bg-violet-50/50 border border-violet-200 rounded-xl outline-none">
+                  <input type="number" id="calc-new-item-price" placeholder="単価（円）" min="0" required class="sm:col-span-4 px-3 py-2 text-xs sm:text-sm tabular-nums bg-violet-50/50 border border-violet-200 rounded-xl outline-none">
+                  <input type="text" id="calc-new-item-unit" placeholder="単位" value="箇所" class="sm:col-span-2 px-2 py-2 text-xs sm:text-sm text-center bg-violet-50/50 border border-violet-200 rounded-xl outline-none">
+                </div>
+                <div class="flex justify-end gap-2">
+                  <button type="button" onclick="toggleAddCustomItemForm(false)" class="btn-bouncy px-3 py-1.5 rounded-full text-xs font-bold text-slate-500 bg-slate-100">キャンセル</button>
+                  <button type="submit" class="btn-bouncy px-4 py-1.5 rounded-full text-xs font-bold text-white bg-violet-500 hover:bg-violet-600">追加する</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- 箇所数入力リスト（選択モードに応じて動的表示） -->
             <div id="calc-items-container" class="space-y-3"></div>
+
+            <!-- 修理モード専用：出張修理チェック & 金額入力 -->
+            <div id="dispatch-section" class="rounded-2xl bg-amber-50/80 border border-amber-200/80 p-4 space-y-3">
+              <label class="flex items-center gap-3 cursor-pointer select-none">
+                <input type="checkbox" id="dispatch-checkbox" onchange="toggleDispatch(this.checked)" class="w-5 h-5 rounded accent-amber-500 cursor-pointer">
+                <div>
+                  <span class="font-bold text-sm text-amber-900">出張修理あり</span>
+                  <span class="ml-2 text-[10px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">3割にせず全額給料</span>
+                </div>
+              </label>
+              <div id="dispatch-amount-wrap" class="hidden pt-1">
+                <label class="block text-xs font-bold text-amber-800 mb-1.5 pl-1">出張修理代（何円取ったか）</label>
+                <div class="flex items-center gap-2">
+                  <input type="number" id="dispatch-amount-input" min="0" placeholder="例：50000" oninput="setDispatchAmount(this.value)"
+                    class="flex-1 px-4 py-2.5 text-base font-bold tabular-nums bg-white border border-amber-300 rounded-full text-slate-700 outline-none focus:ring-2 focus:ring-amber-300">
+                  <span class="text-sm font-bold text-amber-800 pr-2">円</span>
+                </div>
+                <p class="text-[11px] text-amber-700/90 mt-1.5 pl-1">※この金額は30%計算には含めず、そのままお給料に全額加算されます。</p>
+              </div>
+            </div>
           </div>
 
+          <!-- ステップ3: その他の明細（自由入力） -->
           <div class="fluffy-card rounded-3xl p-5 sm:p-6 space-y-4">
             <div class="flex items-center justify-between">
               <h2 class="text-sm font-bold text-slate-700 flex items-center gap-2">
                 <span class="w-6 h-6 rounded-full bg-sky-50 text-sky-500 text-xs flex items-center justify-center font-bold border border-sky-100">3</span>
-                その他の明細（自由入力）
+                その他の明細（自由入力・30%対象）
               </h2>
               <button type="button" onclick="addCustomRow()" class="btn-bouncy px-3.5 py-1.5 text-xs font-bold text-sky-600 bg-sky-50 hover:bg-sky-100 border border-sky-200/70 rounded-full flex items-center gap-1">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -156,27 +245,43 @@
           </div>
         </div>
 
-        <div class="lg:col-span-5 lg:sticky lg:top-24">
+        <!-- 右側: 計算まとめ -->
+        <div class="lg:col-span-5 lg:sticky lg:top-32">
           <div class="rounded-3xl shadow-xl shadow-sky-200/50 p-6 sm:p-7 text-slate-700 space-y-5 border-2 border-white bg-gradient-to-br from-sky-100/90 via-white to-cyan-50/90 backdrop-blur-md">
             <div class="flex items-center justify-between border-b border-sky-200/60 pb-3.5">
-              <span class="text-xs font-bold text-sky-500 tracking-wider">計算まとめ</span>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-sky-500 tracking-wider">計算まとめ</span>
+                <span id="summary-mode-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-200/70 text-sky-800">修理</span>
+              </div>
               <span id="summary-member-badge" class="px-3 py-1 rounded-full bg-white text-sky-600 text-xs font-bold shadow-sm border border-sky-100">未選択</span>
             </div>
+
             <div id="summary-breakdown" class="space-y-2 text-sm max-h-48 overflow-y-auto pr-1"></div>
-            <div class="pt-4 border-t border-sky-200/60 space-y-4">
-              <div>
-                <p class="text-xs font-bold text-slate-500">合計金額</p>
+
+            <div class="pt-4 border-t border-sky-200/60 space-y-3">
+              <div class="flex items-center justify-between text-xs text-slate-500">
+                <span>箇所等（30%対象）</span>
+                <span id="summary-normal-total" class="font-bold tabular-nums text-slate-700">¥0</span>
+              </div>
+              <div id="summary-dispatch-row" class="hidden flex items-center justify-between text-xs text-amber-700">
+                <span>出張修理（全額給料）</span>
+                <span id="summary-dispatch-total" class="font-bold tabular-nums">¥0</span>
+              </div>
+              <div class="pt-2 border-t border-sky-100">
+                <p class="text-xs font-bold text-slate-500">お支払い合計（店のお金に反映）</p>
                 <p id="summary-total" class="text-3xl font-bold tracking-tight tabular-nums text-slate-700 mt-0.5">¥0</p>
               </div>
-              <div class="bg-white/90 rounded-2xl p-4 border border-sky-200/80 shadow-sm">
+              <div class="bg-white/90 rounded-2xl p-4 border border-sky-200/80 shadow-sm space-y-1.5">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-sky-600">お給料（30%）</span>
+                  <span class="text-xs font-bold text-sky-600">お給料（合計）</span>
                   <span class="text-[11px] bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full font-bold">自動計算</span>
                 </div>
-                <p id="summary-salary" class="text-3xl sm:text-4xl font-bold text-sky-500 tracking-tight tabular-nums mt-1.5">¥0</p>
+                <p id="summary-salary" class="text-3xl sm:text-4xl font-bold text-sky-500 tracking-tight tabular-nums">¥0</p>
+                <p id="summary-salary-formula" class="text-[11px] text-slate-400 tabular-nums">箇所等の30%: ¥0</p>
               </div>
             </div>
-            <div class="pt-2 space-y-2.5">
+
+            <div class="pt-1 space-y-2.5">
               <button type="button" onclick="saveRecord()" class="btn-bouncy w-full py-3.5 px-5 bg-gradient-to-r from-emerald-300 to-teal-300 hover:from-emerald-400 hover:to-teal-400 text-emerald-950 font-bold rounded-full shadow-md shadow-emerald-200/60 flex items-center justify-center gap-2 text-sm sm:text-base">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
@@ -192,81 +297,295 @@
       </div>
     </section>
 
-    <!-- Tab 2: お支払い -->
+    <!-- ==================== Tab 2: 給料支払い（鍵付き） ==================== -->
     <section id="page-pay" class="hidden space-y-6">
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div class="fluffy-card rounded-3xl p-5 sm:p-6 flex items-center justify-between">
-          <div>
-            <p class="text-xs font-bold text-sky-500">合計の未払い給料</p>
-            <p id="kpi-unpaid-total" class="text-3xl font-bold text-slate-700 mt-1 tracking-tight tabular-nums">¥0</p>
+      <div id="pay-locked-view" class="hidden"></div>
+      <div id="pay-content-view" class="space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="fluffy-card rounded-3xl p-5 sm:p-6 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-sky-500">合計の未払い給料</p>
+              <p id="kpi-unpaid-total" class="text-3xl font-bold text-slate-700 mt-1 tracking-tight tabular-nums">¥0</p>
+            </div>
+            <div class="w-12 h-12 rounded-full bg-sky-100 text-sky-500 flex items-center justify-center shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
           </div>
-          <div class="w-12 h-12 rounded-full bg-sky-100 text-sky-500 flex items-center justify-center shrink-0">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
+          <div class="fluffy-card rounded-3xl p-5 sm:p-6 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-emerald-500">お支払い済み件数</p>
+              <p id="kpi-paid-count" class="text-3xl font-bold text-emerald-500 mt-1 tracking-tight tabular-nums">0件</p>
+            </div>
+            <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-500 flex items-center justify-center shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
           </div>
         </div>
-        <div class="fluffy-card rounded-3xl p-5 sm:p-6 flex items-center justify-between">
-          <div>
-            <p class="text-xs font-bold text-emerald-500">お支払い済み件数</p>
-            <p id="kpi-paid-count" class="text-3xl font-bold text-emerald-500 mt-1 tracking-tight tabular-nums">0件</p>
-          </div>
-          <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-500 flex items-center justify-center shrink-0">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-        </div>
-      </div>
 
-      <div class="space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 px-1">
-          <h2 class="text-base font-bold text-slate-700">メンバー別のお給料</h2>
-          <span class="text-xs text-slate-400">「まとめてお支払い済にする」で ¥0 にリセットされます</span>
+        <div class="space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 px-1">
+            <h2 class="text-base font-bold text-slate-700">メンバー別のお給料</h2>
+            <span class="text-xs text-slate-400">「まとめてお支払い済にする」で店のお金から自動で引かれます</span>
+          </div>
+          <div id="member-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
-        <div id="member-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-      </div>
 
-      <div class="fluffy-card rounded-3xl overflow-hidden">
-        <div class="px-5 sm:px-6 py-4 border-b border-sky-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-sky-50/40">
-          <div class="flex items-center gap-2">
-            <h2 class="text-base font-bold text-slate-700">記録</h2>
-            <span id="history-count-badge" class="text-xs font-bold bg-white border border-sky-100 text-sky-500 px-3 py-0.5 rounded-full tabular-nums">0件</span>
+        <div class="fluffy-card rounded-3xl overflow-hidden">
+          <div class="px-5 sm:px-6 py-4 border-b border-sky-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-sky-50/40">
+            <div class="flex items-center gap-2">
+              <h2 class="text-base font-bold text-slate-700">給料記録</h2>
+              <span id="history-count-badge" class="text-xs font-bold bg-white border border-sky-100 text-sky-500 px-3 py-0.5 rounded-full tabular-nums">0件</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <select id="filter-member" onchange="renderPayPage()" class="text-xs sm:text-sm bg-white border border-sky-200 rounded-full px-3.5 py-1.5 font-bold text-slate-600 outline-none focus:ring-2 focus:ring-sky-300">
+                <option value="all">すべてのメンバー</option>
+              </select>
+              <select id="filter-status" onchange="renderPayPage()" class="text-xs sm:text-sm bg-white border border-sky-200 rounded-full px-3.5 py-1.5 font-bold text-slate-600 outline-none focus:ring-2 focus:ring-sky-300">
+                <option value="all">すべての状態</option>
+                <option value="unpaid">未払いのみ</option>
+                <option value="paid">支払済のみ</option>
+              </select>
+            </div>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <select id="filter-member" onchange="renderPayPage()" class="text-xs sm:text-sm bg-white border border-sky-200 rounded-full px-3.5 py-1.5 font-bold text-slate-600 outline-none focus:ring-2 focus:ring-sky-300">
-              <option value="all">すべてのメンバー</option>
-            </select>
-            <select id="filter-status" onchange="renderPayPage()" class="text-xs sm:text-sm bg-white border border-sky-200 rounded-full px-3.5 py-1.5 font-bold text-slate-600 outline-none focus:ring-2 focus:ring-sky-300">
-              <option value="all">すべての状態</option>
-              <option value="unpaid">未払いのみ</option>
-              <option value="paid">支払済のみ</option>
-            </select>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-sky-50/60 border-b border-sky-100 text-xs font-bold text-sky-600">
+                  <th class="px-4 py-3.5 whitespace-nowrap">日時</th>
+                  <th class="px-4 py-3.5 whitespace-nowrap">種別</th>
+                  <th class="px-4 py-3.5 whitespace-nowrap">メンバー</th>
+                  <th class="px-4 py-3.5">内容・明細</th>
+                  <th class="px-4 py-3.5 text-right whitespace-nowrap">売上合計</th>
+                  <th class="px-4 py-3.5 text-right whitespace-nowrap">給料</th>
+                  <th class="px-4 py-3.5 text-center whitespace-nowrap">状態</th>
+                  <th class="px-4 py-3.5 text-right whitespace-nowrap">操作</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody" class="divide-y divide-sky-50 text-sm"></tbody>
+            </table>
           </div>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-sky-50/60 border-b border-sky-100 text-xs font-bold text-sky-600">
-                <th class="px-5 py-3.5 whitespace-nowrap">日時</th>
-                <th class="px-5 py-3.5 whitespace-nowrap">メンバー</th>
-                <th class="px-5 py-3.5">内容・明細</th>
-                <th class="px-5 py-3.5 text-right whitespace-nowrap">合計</th>
-                <th class="px-5 py-3.5 text-right whitespace-nowrap">給料 (30%)</th>
-                <th class="px-5 py-3.5 text-center whitespace-nowrap">状態</th>
-                <th class="px-5 py-3.5 text-right whitespace-nowrap">操作</th>
-              </tr>
-            </thead>
-            <tbody id="history-tbody" class="divide-y divide-sky-50 text-sm"></tbody>
-          </table>
-        </div>
-        <div id="history-empty" class="hidden py-12 px-4 text-center">
-          <p class="text-slate-400 font-medium text-sm">まだ記録がありません。</p>
+          <div id="history-empty" class="hidden py-12 px-4 text-center">
+            <p class="text-slate-400 font-medium text-sm">まだ記録がありません。</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Tab 3: メンバー・設定 -->
+    <!-- ==================== Tab 3: 素材購入（鍵付き・購入店タブ） ==================== -->
+    <section id="page-materials" class="hidden space-y-6">
+      <div id="mat-locked-view" class="hidden"></div>
+      <div id="mat-content-view" class="space-y-6">
+        <!-- 購入店タブバー ＋ 新しい素材屋追加 -->
+        <div class="fluffy-card rounded-3xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div id="store-tabs-container" class="flex flex-wrap items-center gap-2"></div>
+            <form onsubmit="addStoreTab(event)" class="flex items-center gap-1.5 shrink-0">
+              <input type="text" id="new-store-tab-input" placeholder="新しい素材屋名" required
+                class="px-3.5 py-2 text-xs bg-sky-50/70 border border-sky-200 rounded-full outline-none focus:ring-2 focus:ring-sky-300 w-36 sm:w-44">
+              <button type="submit" class="btn-bouncy px-3.5 py-2 rounded-full bg-sky-400 hover:bg-sky-500 text-white text-xs font-bold whitespace-nowrap">
+                ＋ 追加
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- 左: 購入登録フォーム -->
+          <div class="lg:col-span-5 space-y-5">
+            <div class="fluffy-card rounded-3xl p-5 sm:p-6 space-y-4">
+              <h2 class="text-base font-bold text-slate-700 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-full bg-violet-100 text-violet-600 flex items-center justify-center text-sm">📦</span>
+                素材購入を登録（<span id="mat-form-store-label" class="text-violet-600"></span>）
+              </h2>
+              <form onsubmit="addMaterialPurchase(event)" class="space-y-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1 pl-1">日付</label>
+                  <input type="date" id="mat-date" required class="w-full px-4 py-2 text-sm bg-sky-50/70 border border-sky-200 rounded-full outline-none focus:ring-2 focus:ring-sky-300">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1 pl-1">素材名</label>
+                  <input type="text" id="mat-name" list="mat-name-suggestions" placeholder="例：塗料、ボルトセット" required class="w-full px-4 py-2 text-sm bg-sky-50/70 border border-sky-200 rounded-full outline-none focus:ring-2 focus:ring-sky-300">
+                  <datalist id="mat-name-suggestions"></datalist>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1 pl-1">購入店（タブで選択・変更可）</label>
+                  <div id="mat-store-selector-tabs" class="flex flex-wrap gap-1.5 mb-2"></div>
+                  <input type="text" id="mat-store" required class="w-full px-4 py-2 text-sm bg-sky-50/70 border border-sky-200 rounded-full outline-none focus:ring-2 focus:ring-sky-300">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1 pl-1">数量</label>
+                    <input type="number" id="mat-qty" min="1" value="1" required oninput="updateMatPreview()" class="w-full px-4 py-2 text-sm text-center tabular-nums bg-sky-50/70 border border-sky-200 rounded-full outline-none focus:ring-2 focus:ring-sky-300">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1 pl-1">単価（円）</label>
+                    <input type="number" id="mat-price" min="0" placeholder="0" required oninput="updateMatPreview()" class="w-full px-4 py-2 text-sm text-right tabular-nums bg-sky-50/70 border border-sky-200 rounded-full outline-none focus:ring-2 focus:ring-sky-300">
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1 pl-1">メモ（任意）</label>
+                  <input type="text" id="mat-memo" placeholder="色・サイズなど" class="w-full px-4 py-2 text-sm bg-sky-50/70 border border-sky-200 rounded-full outline-none focus:ring-2 focus:ring-sky-300">
+                </div>
+                <label class="flex items-center gap-2.5 text-xs font-bold text-slate-600 bg-sky-50/80 p-3 rounded-2xl border border-sky-100 cursor-pointer">
+                  <input type="checkbox" id="mat-sync-shop" checked class="w-4 h-4 accent-sky-500 rounded">
+                  <span>合計金額を「店のお金」から自動で引く</span>
+                </label>
+                <div class="flex items-center justify-between px-2 pt-1">
+                  <span class="text-xs font-bold text-slate-500">合計金額</span>
+                  <span id="mat-total-preview" class="text-xl font-bold text-violet-600 tabular-nums">¥0</span>
+                </div>
+                <button type="submit" class="btn-bouncy w-full py-3 rounded-full bg-violet-400 hover:bg-violet-500 text-white font-bold text-sm shadow-md shadow-violet-200/70">
+                  素材購入を追加する
+                </button>
+              </form>
+            </div>
+
+            <!-- よく使う素材リスト（後から追加可能） -->
+            <div class="fluffy-card rounded-3xl p-5 sm:p-6 space-y-3">
+              <h3 class="text-sm font-bold text-slate-700">よく使う素材リスト</h3>
+              <p class="text-[11px] text-slate-400">タップすると上のフォームに自動入力されます。</p>
+              <div id="mat-presets-list" class="flex flex-wrap gap-2"></div>
+              <div class="flex gap-2 pt-2 border-t border-sky-100">
+                <input type="text" id="new-preset-name" placeholder="素材名" class="flex-1 px-3 py-1.5 text-xs bg-sky-50/70 border border-sky-200 rounded-full outline-none">
+                <button type="button" onclick="addMaterialPreset()" class="btn-bouncy px-3 py-1.5 text-xs font-bold bg-sky-400 text-white rounded-full">追加</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右: 購入履歴 -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="fluffy-card rounded-3xl p-5 flex items-center justify-between gap-3">
+              <div>
+                <p id="mat-kpi-label" class="text-xs font-bold text-violet-500">素材購入 合計</p>
+                <p id="mat-kpi-total" class="text-3xl font-bold text-slate-700 tabular-nums mt-0.5">¥0</p>
+              </div>
+              <span id="mat-count-badge" class="text-xs font-bold bg-sky-50 border border-sky-100 text-sky-500 px-3.5 py-1 rounded-full tabular-nums">0件</span>
+            </div>
+
+            <div class="fluffy-card rounded-3xl overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-sky-50/60 border-b border-sky-100 text-xs font-bold text-sky-600">
+                      <th class="px-4 py-3 whitespace-nowrap">日付</th>
+                      <th class="px-4 py-3">素材名・メモ</th>
+                      <th class="px-4 py-3 whitespace-nowrap">購入店</th>
+                      <th class="px-4 py-3 text-right whitespace-nowrap">金額</th>
+                      <th class="px-4 py-3 text-right whitespace-nowrap">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="mat-tbody" class="divide-y divide-sky-50 text-sm"></tbody>
+                </table>
+              </div>
+              <div id="mat-empty" class="hidden py-10 text-center text-xs text-slate-400">
+                この購入店の記録はまだありません。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Tab 4: 店のお金（鍵付き・独立タブ） ==================== -->
+    <section id="page-shop" class="hidden space-y-6">
+      <div id="shop-locked-view" class="hidden"></div>
+      <div id="shop-content-view" class="space-y-6">
+        <!-- 残高ヒーローカード -->
+        <div class="rounded-3xl shadow-xl shadow-sky-200/50 p-6 sm:p-8 border-2 border-white bg-gradient-to-br from-sky-100/90 via-white to-emerald-50/80 backdrop-blur-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <p class="text-xs font-bold text-sky-600 tracking-wider">現在の店のお金（残高）</p>
+            <p id="shop-balance" class="text-4xl sm:text-5xl font-bold text-slate-700 tabular-nums mt-1.5 tracking-tight">¥0</p>
+            <p class="text-xs text-slate-500 mt-2">売上（＋）− 給料支払（ー）− 素材購入（ー）± 手動入出金</p>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full md:w-auto">
+            <div class="bg-white/90 rounded-2xl p-3 border border-sky-100 text-center">
+              <p class="text-[10px] font-bold text-sky-500">総売上 (計算)</p>
+              <p id="shop-kpi-sales" class="text-sm font-bold text-slate-700 tabular-nums mt-0.5">¥0</p>
+            </div>
+            <div class="bg-white/90 rounded-2xl p-3 border border-rose-100 text-center">
+              <p class="text-[10px] font-bold text-rose-500">給料支払合計</p>
+              <p id="shop-kpi-salary" class="text-sm font-bold text-rose-500 tabular-nums mt-0.5">¥0</p>
+            </div>
+            <div class="bg-white/90 rounded-2xl p-3 border border-violet-100 text-center">
+              <p class="text-[10px] font-bold text-violet-500">素材購入合計</p>
+              <p id="shop-kpi-materials" class="text-sm font-bold text-violet-500 tabular-nums mt-0.5">¥0</p>
+            </div>
+            <div class="bg-white/90 rounded-2xl p-3 border border-emerald-100 text-center">
+              <p class="text-[10px] font-bold text-emerald-600">手動入出金差額</p>
+              <p id="shop-kpi-manual" class="text-sm font-bold text-emerald-600 tabular-nums mt-0.5">¥0</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- 左: お金を入れる・抜くフォーム -->
+          <div class="lg:col-span-5 fluffy-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <h2 class="text-base font-bold text-slate-700">手動でお金を入れる・抜く</h2>
+            <form onsubmit="addManualCashFlow(event)" class="space-y-3.5">
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" id="cash-type-in" onclick="setCashFlowType('in')" class="btn-bouncy py-2.5 rounded-full text-xs sm:text-sm font-bold border-2 bg-emerald-100 border-emerald-400 text-emerald-800">
+                  ＋ お金を入れる
+                </button>
+                <button type="button" id="cash-type-out" onclick="setCashFlowType('out')" class="btn-bouncy py-2.5 rounded-full text-xs sm:text-sm font-bold border-2 bg-white border-sky-100 text-slate-500">
+                  ー お金を抜く
+                </button>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1 pl-1">金額（円）</label>
+                <input type="number" id="cash-amount" min="1" required placeholder="例：100000" class="w-full px-4 py-2.5 text-base font-bold tabular-nums bg-sky-50/70 border border-sky-200 rounded-full outline-none focus:ring-2 focus:ring-sky-300">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1 pl-1">理由・メモ</label>
+                <input type="text" id="cash-reason" required placeholder="例：釣銭補充、雑費、引き出し" class="w-full px-4 py-2.5 text-sm bg-sky-50/70 border border-sky-200 rounded-full outline-none focus:ring-2 focus:ring-sky-300">
+              </div>
+              <button type="submit" id="cash-submit-btn" class="btn-bouncy w-full py-3 rounded-full bg-emerald-400 hover:bg-emerald-500 text-white font-bold text-sm shadow-md shadow-emerald-200/70">
+                入金として記録する
+              </button>
+            </form>
+          </div>
+
+          <!-- 右: 入出金履歴一覧 -->
+          <div class="lg:col-span-7 fluffy-card rounded-3xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-sky-100 bg-sky-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h3 class="text-sm font-bold text-slate-700">店のお金 履歴</h3>
+                <span id="shop-count-badge" class="text-xs font-bold bg-white border border-sky-100 text-sky-500 px-3 py-0.5 rounded-full tabular-nums">0件</span>
+              </div>
+              <select id="shop-filter-type" onchange="renderShopPage()" class="text-xs bg-white border border-sky-200 rounded-full px-3 py-1.5 font-bold text-slate-600 outline-none">
+                <option value="all">すべて表示</option>
+                <option value="sale">売上（計算）</option>
+                <option value="salary">給料支払</option>
+                <option value="material">素材購入</option>
+                <option value="manual">手動入出金</option>
+              </select>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-sky-50/60 border-b border-sky-100 text-xs font-bold text-sky-600">
+                    <th class="px-4 py-3 whitespace-nowrap">日時</th>
+                    <th class="px-4 py-3 whitespace-nowrap">区分</th>
+                    <th class="px-4 py-3">内容</th>
+                    <th class="px-4 py-3 text-right whitespace-nowrap">金額</th>
+                    <th class="px-4 py-3 text-right whitespace-nowrap">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="shop-tbody" class="divide-y divide-sky-50 text-sm"></tbody>
+              </table>
+            </div>
+            <div id="shop-empty" class="hidden py-10 text-center text-xs text-slate-400">
+              まだ履歴がありません。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Tab 5: メンバー・設定（鍵付き） ==================== -->
     <section id="page-settings" class="hidden">
       <div id="settings-root"></div>
     </section>
@@ -282,6 +601,7 @@
       </div>
       <h3 id="pay-modal-title" class="text-lg font-bold text-slate-700">お支払い済みにしますか？</h3>
       <p id="pay-modal-desc" class="text-sm text-slate-500 mt-2 leading-relaxed"></p>
+      <p class="text-[11px] text-sky-600 font-bold mt-2 bg-sky-50 rounded-full py-1 px-3 inline-block">※「店のお金」から自動で引き落とされます</p>
       <div class="mt-6 flex justify-center gap-2.5">
         <button type="button" onclick="closePayConfirmModal()" class="btn-bouncy px-5 py-2.5 text-sm font-bold text-slate-500 bg-sky-50 hover:bg-sky-100 rounded-full">キャンセル</button>
         <button type="button" onclick="executeMemberPayment()" class="btn-bouncy px-5 py-2.5 text-sm font-bold text-emerald-950 bg-emerald-300 hover:bg-emerald-400 rounded-full shadow-sm">支払済みにする</button>
@@ -289,7 +609,7 @@
     </div>
   </div>
 
-  <!-- モーダル 2: パスワード認証 -->
+  <!-- モーダル 2: パスワード認証（補助用） -->
   <div id="modal-password" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-sky-900/20 backdrop-blur-sm">
     <div class="bg-white rounded-3xl shadow-2xl shadow-sky-200/70 border-2 border-sky-100 max-w-sm w-full p-6 text-center">
       <div class="w-14 h-14 mx-auto rounded-full bg-sky-100 text-sky-500 flex items-center justify-center mb-4">
@@ -297,17 +617,17 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
         </svg>
       </div>
-      <h3 class="text-lg font-bold text-slate-700">パスワードを入力してください</h3>
-      <p id="auth-modal-desc" class="text-xs text-slate-500 mt-1.5 leading-relaxed">この操作をするには管理者パスワードが必要です。</p>
+      <h3 class="text-lg font-bold text-slate-700">管理者パスワードを入力</h3>
+      <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">一度解除すると、ロックを押すまですべての操作ができます。</p>
       <form onsubmit="submitPasswordAuth(event)" class="mt-5 space-y-3">
         <div>
           <input type="password" id="auth-password-input" placeholder="パスワード" required autocomplete="off"
-            class="w-full px-4 py-3 text-sm text-center tracking-widest bg-sky-50/70 border border-sky-200 rounded-full focus:ring-2 focus:ring-sky-300 focus:border-sky-300 outline-none text-slate-700">
+            class="w-full px-4 py-3 text-sm text-center tracking-widest bg-sky-50/70 border border-sky-200 rounded-full focus:ring-2 focus:ring-sky-300 outline-none text-slate-700">
           <p id="auth-error-msg" class="hidden text-xs text-rose-400 font-bold mt-2">パスワードが違います。</p>
         </div>
         <div class="flex justify-center gap-2.5 pt-2">
           <button type="button" onclick="closePasswordModal()" class="btn-bouncy px-5 py-2.5 text-sm font-bold text-slate-500 bg-sky-50 hover:bg-sky-100 rounded-full">やめる</button>
-          <button type="submit" class="btn-bouncy px-6 py-2.5 text-sm font-bold text-white bg-sky-400 hover:bg-sky-500 rounded-full shadow-sm shadow-sky-200">開く</button>
+          <button type="submit" class="btn-bouncy px-6 py-2.5 text-sm font-bold text-white bg-sky-400 hover:bg-sky-500 rounded-full shadow-sm">解除する</button>
         </div>
       </form>
     </div>
@@ -325,25 +645,39 @@
         </button>
       </div>
       <form onsubmit="saveEditedRecord(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-sky-600 mb-1.5 pl-2">担当メンバー</label>
-          <select id="edit-member" class="w-full px-4 py-2.5 text-sm bg-sky-50/70 border border-sky-200 rounded-full focus:ring-2 focus:ring-sky-300 outline-none text-slate-700 font-bold"></select>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-sky-600 mb-1.5 pl-2">担当メンバー</label>
+            <select id="edit-member" class="w-full px-3.5 py-2 text-sm bg-sky-50/70 border border-sky-200 rounded-full outline-none text-slate-700 font-bold"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-sky-600 mb-1.5 pl-2">種別</label>
+            <select id="edit-work-type" class="w-full px-3.5 py-2 text-sm bg-sky-50/70 border border-sky-200 rounded-full outline-none text-slate-700 font-bold">
+              <option value="repair">修理</option>
+              <option value="custom">カスタム</option>
+            </select>
+          </div>
         </div>
-        <div id="edit-items-list" class="space-y-2.5"></div>
+        <div id="edit-items-list" class="space-y-2"></div>
         <div>
-          <label class="block text-xs font-bold text-sky-600 mb-1.5 pl-2">支払い状態</label>
-          <select id="edit-status" class="w-full px-4 py-2.5 text-sm bg-sky-50/70 border border-sky-200 rounded-full focus:ring-2 focus:ring-sky-300 outline-none text-slate-700 font-bold">
-            <option value="unpaid">未払い</option>
-            <option value="paid">支払済 (完了マーク)</option>
+          <label class="block text-xs font-bold text-amber-600 mb-1.5 pl-2">出張修理代（全額給料・円）</label>
+          <input type="number" id="edit-dispatch" min="0" value="0" oninput="updateEditPreview()" class="w-full px-4 py-2 text-sm tabular-nums bg-amber-50/70 border border-amber-200 rounded-full outline-none font-bold text-slate-700">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-sky-600 mb-1.5 pl-2">種別</label>
+          <select id="edit-work-type" class="w-full px-3.5 py-2 text-sm bg-sky-50/70 border border-sky-200 rounded-full outline-none text-slate-700 font-bold">
+            <option value="repair">修理</option>
+            <option value="exterior">外装カスタム</option>
+            <option value="paint">塗装カスタム</option>
           </select>
         </div>
         <div class="bg-sky-50/80 border border-sky-100 rounded-2xl p-4 flex justify-between items-center text-sm">
           <div>
-            <span class="text-xs text-slate-500 block font-bold">合計金額</span>
+            <span class="text-xs text-slate-500 block font-bold">売上合計</span>
             <span id="edit-preview-total" class="font-bold text-slate-700 tabular-nums text-base">¥0</span>
           </div>
           <div class="text-right">
-            <span class="text-xs text-sky-500 block font-bold">給料 (30%)</span>
+            <span class="text-xs text-sky-500 block font-bold">給料 (30%+出張)</span>
             <span id="edit-preview-salary" class="font-bold text-sky-500 tabular-nums text-lg">¥0</span>
           </div>
         </div>
@@ -364,39 +698,72 @@
   <script>
     const ADMIN_PASSWORD = '404';
     const SALARY_RATE = 0.3;
-    const KEY_ITEMS = 'shop_calc_items_v3';
-    const KEY_MEMBERS = 'shop_calc_members_v3';
-    const KEY_RECORDS = 'shop_calc_records_v3';
+
+    const KEY_ITEMS = 'shop_calc_items_v4';
+    const KEY_MEMBERS = 'shop_calc_members_v4';
+    const KEY_RECORDS = 'shop_calc_records_v4';
+    const KEY_MATERIALS = 'shop_calc_materials_v4';
+    const KEY_MAT_PRESETS = 'shop_calc_mat_presets_v4';
+    const KEY_STORE_TABS = 'shop_calc_store_tabs_v4';
+    const KEY_SHOP_TX = 'shop_calc_shop_tx_v4';
 
     const DEFAULT_ITEMS = [
-      { id: 'item_repair', name: '修理箇所', unitPrice: 300000, unit: '箇所' },
-      { id: 'item_custom', name: 'カスタム箇所', unitPrice: 300000, unit: '箇所' }
+      { id: 'item_repair', name: '修理箇所', unitPrice: 300000, unit: '箇所', category: 'repair' },
+      { id: 'item_exterior', name: '外装カスタム箇所', unitPrice: 300000, unit: '箇所', category: 'exterior' },
+      { id: 'item_paint', name: '塗装カスタム箇所', unitPrice: 250000, unit: '箇所', category: 'paint' }
     ];
+    const DEFAULT_PRESETS = [
+      { name: '塗料セット' },
+      { name: 'ボルト・ナット' },
+      { name: '配線パーツ' }
+    ];
+    const DEFAULT_STORE_TABS = ['ホームセンター', 'モノタロウ', 'Amazon'];
 
     let catalogItems = [];
     let members = [];
     let records = [];
+    let materials = [];
+    let matPresets = [];
+    let storeTabs = [];
+    let activeStoreTab = 'すべて';
+    let shopTransactions = [];
+
+    let currentTab = 'calc';
     let selectedMember = '';
+    let workMode = 'repair'; // 'repair' | 'custom'
+    let customSubMode = 'exterior'; // 'exterior' | 'paint'
+    let isAddCustomItemOpen = false;
     let calcQuantities = {};
+    let isDispatch = false;
+    let dispatchAmount = 0;
     let extraRows = [];
-    let isSettingsUnlocked = false;
+
+    // グローバルロック解除状態（ロックボタンを押すまで全画面で維持）
+    let isAdminUnlocked = false;
+    let cashFlowType = 'in';
+
     let payTargetMember = null;
-    let pendingAuthAction = null;
     let editingRecordId = null;
     let editingLines = [];
 
+    // データ読み込み
     function loadAllData() {
       try {
-        const sItems = localStorage.getItem(KEY_ITEMS);
-        catalogItems = sItems ? JSON.parse(sItems) : JSON.parse(JSON.stringify(DEFAULT_ITEMS));
-        const sMembers = localStorage.getItem(KEY_MEMBERS);
-        members = sMembers ? JSON.parse(sMembers) : ['田中', '佐藤', '鈴木'];
-        const sRecords = localStorage.getItem(KEY_RECORDS);
-        records = sRecords ? JSON.parse(sRecords) : [];
+        catalogItems = JSON.parse(localStorage.getItem(KEY_ITEMS)) || JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+        members = JSON.parse(localStorage.getItem(KEY_MEMBERS)) || ['田中', '佐藤', '鈴木'];
+        records = JSON.parse(localStorage.getItem(KEY_RECORDS)) || [];
+        materials = JSON.parse(localStorage.getItem(KEY_MATERIALS)) || [];
+        matPresets = JSON.parse(localStorage.getItem(KEY_MAT_PRESETS)) || JSON.parse(JSON.stringify(DEFAULT_PRESETS));
+        storeTabs = JSON.parse(localStorage.getItem(KEY_STORE_TABS)) || JSON.parse(JSON.stringify(DEFAULT_STORE_TABS));
+        shopTransactions = JSON.parse(localStorage.getItem(KEY_SHOP_TX)) || [];
       } catch (e) {
         catalogItems = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
         members = ['田中', '佐藤', '鈴木'];
         records = [];
+        materials = [];
+        matPresets = JSON.parse(JSON.stringify(DEFAULT_PRESETS));
+        storeTabs = JSON.parse(JSON.stringify(DEFAULT_STORE_TABS));
+        shopTransactions = [];
       }
       if (members.length > 0 && !members.includes(selectedMember)) selectedMember = members[0];
     }
@@ -406,17 +773,27 @@
         localStorage.setItem(KEY_ITEMS, JSON.stringify(catalogItems));
         localStorage.setItem(KEY_MEMBERS, JSON.stringify(members));
         localStorage.setItem(KEY_RECORDS, JSON.stringify(records));
+        localStorage.setItem(KEY_MATERIALS, JSON.stringify(materials));
+        localStorage.setItem(KEY_MAT_PRESETS, JSON.stringify(matPresets));
+        localStorage.setItem(KEY_STORE_TABS, JSON.stringify(storeTabs));
+        localStorage.setItem(KEY_SHOP_TX, JSON.stringify(shopTransactions));
       } catch (e) {
         showToast('保存に失敗しました', 'error');
       }
     }
 
+    // ユーティリティ
     function formatYen(num) { return '¥' + Math.round(Number(num || 0)).toLocaleString('ja-JP'); }
     function formatDate(isoStr) {
       const d = new Date(isoStr);
       if (Number.isNaN(d.getTime())) return '-';
       const p = n => String(n).padStart(2, '0');
       return `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+    function todayInputVal() {
+      const d = new Date();
+      const p = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
     }
     function escapeHtml(str) {
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -429,54 +806,301 @@
       container.appendChild(el);
       setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s ease'; setTimeout(() => el.remove(), 260); }, 2400);
     }
+
+    // ==================== グローバル認証 ====================
+    function renderHeaderAuth() {
+      const area = document.getElementById('header-auth-area');
+      const lockIds = ['lock-icon-pay', 'lock-icon-materials', 'lock-icon-shop', 'lock-icon-settings'];
+
+      if (isAdminUnlocked) {
+        area.innerHTML = `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+            </svg>
+            解除中
+          </span>
+          <button type="button" onclick="lockAdmin()" class="btn-bouncy px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 text-xs font-bold border border-slate-200">
+            ロック
+          </button>
+        `;
+        lockIds.forEach(id => document.getElementById(id)?.classList.add('text-emerald-500'));
+      } else {
+        area.innerHTML = `
+          <form onsubmit="unlockFromHeader(event)" class="flex items-center gap-1.5 bg-sky-50/90 border border-sky-200 rounded-full p-1 pl-3">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-sky-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <input type="password" id="header-pw-input" placeholder="PW" autocomplete="off" class="w-20 sm:w-24 text-xs bg-transparent outline-none text-slate-700 font-bold tracking-widest">
+            <button type="submit" class="btn-bouncy px-3 py-1 rounded-full bg-sky-400 hover:bg-sky-500 text-white text-xs font-bold">解除</button>
+          </form>
+        `;
+        lockIds.forEach(id => document.getElementById(id)?.classList.remove('text-emerald-500'));
+      }
+    }
+
+    function unlockFromHeader(e) {
+      e.preventDefault();
+      const input = document.getElementById('header-pw-input');
+      const val = input ? input.value : '';
+      if (val === ADMIN_PASSWORD) {
+        isAdminUnlocked = true;
+        renderHeaderAuth();
+        refreshCurrentTab();
+        showToast('ロックを解除しました！すべての機能が操作できます');
+      } else {
+        showToast('パスワードが違います', 'error');
+        if (input) input.select();
+      }
+    }
+
+    function lockAdmin() {
+      isAdminUnlocked = false;
+      renderHeaderAuth();
+      refreshCurrentTab();
+      showToast('ロックしました');
+    }
+
+    function openPasswordModal() {
+      document.getElementById('auth-password-input').value = '';
+      document.getElementById('auth-error-msg').classList.add('hidden');
+      const m = document.getElementById('modal-password');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      setTimeout(() => document.getElementById('auth-password-input').focus(), 50);
+    }
+    function closePasswordModal() {
+      const m = document.getElementById('modal-password');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function submitPasswordAuth(e) {
+      e.preventDefault();
+      if (document.getElementById('auth-password-input').value !== ADMIN_PASSWORD) {
+        return document.getElementById('auth-error-msg').classList.remove('hidden');
+      }
+      isAdminUnlocked = true;
+      closePasswordModal();
+      renderHeaderAuth();
+      refreshCurrentTab();
+      showToast('ロックを解除しました');
+    }
+
     function updateBadge() {
       const unpaidCount = records.filter(r => r.status !== 'paid').length;
       const badge = document.getElementById('unpaid-badge');
       badge.textContent = String(unpaidCount);
       badge.classList.toggle('hidden', unpaidCount === 0);
     }
+
     function switchTab(tab) {
-      if (tab !== 'settings' && isSettingsUnlocked) {
-        isSettingsUnlocked = false;
-        const root = document.getElementById('settings-root');
-        if (root) root.innerHTML = '';
-      }
-      ['calc', 'pay', 'settings'].forEach(k => {
+      currentTab = tab;
+      ['calc', 'pay', 'materials', 'shop', 'settings'].forEach(k => {
         document.getElementById(`page-${k}`).classList.toggle('hidden', k !== tab);
         document.getElementById(`tab-${k}`).className = k === tab
-          ? 'btn-bouncy flex-1 md:flex-none whitespace-nowrap px-4 py-2 text-xs sm:text-sm font-bold rounded-full bg-white text-sky-600 shadow-sm shadow-sky-200/60 flex items-center justify-center gap-1.5'
-          : 'btn-bouncy flex-1 md:flex-none whitespace-nowrap px-4 py-2 text-xs sm:text-sm font-bold rounded-full text-slate-500 hover:text-sky-600 flex items-center justify-center gap-1.5';
+          ? 'btn-bouncy flex-1 whitespace-nowrap px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-full bg-white text-sky-600 shadow-sm shadow-sky-200/60 flex items-center justify-center gap-1.5'
+          : 'btn-bouncy flex-1 whitespace-nowrap px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-full text-slate-500 hover:text-sky-600 flex items-center justify-center gap-1.5';
       });
-      if (tab === 'calc') { renderMemberPills(); renderCalcItems(); renderExtraRows(); calculateCurrent(); }
-      else if (tab === 'pay') { renderFilterOptions(); renderPayPage(); }
-      else { renderSettingsTab(); }
+      refreshCurrentTab();
     }
+
+    function refreshCurrentTab() {
+      updateBadge();
+      if (currentTab === 'calc') {
+        renderMemberPills();
+        renderWorkModeUI();
+        renderCalcItems();
+        renderExtraRows();
+        calculateCurrent();
+      } else if (currentTab === 'pay') {
+        renderPayPage();
+      } else if (currentTab === 'materials') {
+        renderMaterialsPage();
+      } else if (currentTab === 'shop') {
+        renderShopPage();
+      } else if (currentTab === 'settings') {
+        renderSettingsTab();
+      }
+    }
+
+    // ==================== Tab 1: 計算 ====================
     function renderMemberPills() {
       const container = document.getElementById('member-pills');
       const warning = document.getElementById('no-member-warning');
-      if (members.length === 0) { container.innerHTML = ''; warning.classList.remove('hidden'); selectedMember = ''; document.getElementById('summary-member-badge').textContent = '未選択'; return; }
+      if (members.length === 0) {
+        container.innerHTML = ''; warning.classList.remove('hidden'); selectedMember = '';
+        document.getElementById('summary-member-badge').textContent = '未選択';
+        return;
+      }
       warning.classList.add('hidden');
       if (!members.includes(selectedMember)) selectedMember = members[0];
-      container.innerHTML = members.map(name => `<button type="button" data-member="${escapeHtml(name)}" class="member-pill btn-bouncy px-5 py-2.5 rounded-full text-sm font-bold border-2 transition-all ${name === selectedMember ? 'bg-sky-400 text-white border-sky-400 shadow-md shadow-sky-200/80' : 'bg-white text-slate-600 border-sky-100 hover:border-sky-300 hover:text-sky-600'}">${escapeHtml(name)}</button>`).join('');
+      container.innerHTML = members.map(name =>
+        `<button type="button" data-member="${escapeHtml(name)}" class="member-pill btn-bouncy px-5 py-2.5 rounded-full text-sm font-bold border-2 transition-all ${name === selectedMember ? 'bg-sky-400 text-white border-sky-400 shadow-md shadow-sky-200/80' : 'bg-white text-slate-600 border-sky-100 hover:border-sky-300 hover:text-sky-600'}">${escapeHtml(name)}</button>`
+      ).join('');
       document.getElementById('summary-member-badge').textContent = selectedMember || '未選択';
     }
+
     document.addEventListener('click', e => {
       const pill = e.target.closest('.member-pill');
       if (pill) { selectedMember = pill.dataset.member || ''; renderMemberPills(); }
       const payBtn = e.target.closest('.pay-member-btn');
       if (payBtn && !payBtn.disabled) openPayConfirmModal(payBtn.dataset.payMember || '');
     });
+
+    function setWorkMode(mode) {
+      workMode = mode;
+      calcQuantities = {};
+      if (mode !== 'repair') {
+        isDispatch = false;
+        dispatchAmount = 0;
+        const cb = document.getElementById('dispatch-checkbox');
+        if (cb) cb.checked = false;
+        const inp = document.getElementById('dispatch-amount-input');
+        if (inp) inp.value = '';
+      } else {
+        isAddCustomItemOpen = false;
+      }
+      renderWorkModeUI();
+      renderCalcItems();
+      calculateCurrent();
+    }
+
+    function setCustomSubMode(sub) {
+      customSubMode = sub;
+      renderWorkModeUI();
+      renderCalcItems();
+    }
+
+    function toggleAddCustomItemForm(forceState = null) {
+      isAddCustomItemOpen = typeof forceState === 'boolean' ? forceState : !isAddCustomItemOpen;
+      const form = document.getElementById('add-custom-item-form');
+      const label = document.getElementById('add-custom-item-label');
+      if (form) form.classList.toggle('hidden', !isAddCustomItemOpen);
+      if (label) {
+        label.textContent = customSubMode === 'paint'
+          ? '塗装カスタムに新しい箇所を追加'
+          : '外装カスタムに新しい箇所を追加';
+      }
+      if (isAddCustomItemOpen) {
+        setTimeout(() => document.getElementById('calc-new-item-name')?.focus(), 40);
+      }
+    }
+
+    function addCustomItemFromCalc(e) {
+      e.preventDefault();
+      const nameEl = document.getElementById('calc-new-item-name');
+      const priceEl = document.getElementById('calc-new-item-price');
+      const unitEl = document.getElementById('calc-new-item-unit');
+      const name = (nameEl?.value || '').trim();
+      const unitPrice = Math.max(0, Number(priceEl?.value) || 0);
+      const unit = (unitEl?.value || '箇所').trim() || '箇所';
+      if (!name) return showToast('箇所名を入力してください', 'error');
+
+      const newId = 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+      catalogItems.push({ id: newId, name, unitPrice, unit, category: customSubMode });
+      calcQuantities[newId] = 1;
+      nameEl.value = '';
+      priceEl.value = '';
+      unitEl.value = '箇所';
+      isAddCustomItemOpen = false;
+      saveAllData();
+      renderWorkModeUI();
+      renderCalcItems();
+      calculateCurrent();
+      showToast(`「${name}」を追加しました`);
+    }
+
+    function renderWorkModeUI() {
+      const repairBtn = document.getElementById('mode-btn-repair');
+      const customBtn = document.getElementById('mode-btn-custom');
+      const customSubSec = document.getElementById('custom-subtabs-section');
+      const extBtn = document.getElementById('custom-sub-exterior');
+      const paintBtn = document.getElementById('custom-sub-paint');
+      const dispatchSec = document.getElementById('dispatch-section');
+      const dispatchWrap = document.getElementById('dispatch-amount-wrap');
+      const badge = document.getElementById('summary-mode-badge');
+
+      const baseClass = 'btn-bouncy p-3.5 rounded-2xl border-2 text-center transition-all flex flex-col items-center gap-1 bg-white text-slate-600 border-sky-100 hover:border-sky-300';
+      repairBtn.className = baseClass;
+      customBtn.className = baseClass;
+
+      if (workMode === 'repair') {
+        repairBtn.className = 'btn-bouncy p-3.5 rounded-2xl border-2 text-center transition-all flex flex-col items-center gap-1 bg-sky-400 text-white border-sky-400 shadow-md shadow-sky-200/80';
+        customSubSec.classList.add('hidden');
+        dispatchSec.classList.remove('hidden');
+        dispatchWrap.classList.toggle('hidden', !isDispatch);
+        badge.textContent = '修理';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-200/80 text-sky-800';
+      } else {
+        customBtn.className = 'btn-bouncy p-3.5 rounded-2xl border-2 text-center transition-all flex flex-col items-center gap-1 bg-violet-400 text-white border-violet-400 shadow-md shadow-violet-200/80';
+        customSubSec.classList.remove('hidden');
+        dispatchSec.classList.add('hidden');
+
+        extBtn.className = customSubMode === 'exterior'
+          ? 'btn-bouncy px-4 py-1.5 rounded-full text-xs font-bold bg-violet-500 text-white shadow-sm'
+          : 'btn-bouncy px-4 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:text-violet-600';
+        paintBtn.className = customSubMode === 'paint'
+          ? 'btn-bouncy px-4 py-1.5 rounded-full text-xs font-bold bg-fuchsia-500 text-white shadow-sm'
+          : 'btn-bouncy px-4 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:text-fuchsia-600';
+
+        const form = document.getElementById('add-custom-item-form');
+        const label = document.getElementById('add-custom-item-label');
+        if (form) form.classList.toggle('hidden', !isAddCustomItemOpen);
+        if (label) label.textContent = customSubMode === 'paint' ? '塗装カスタムに新しい箇所を追加' : '外装カスタムに新しい箇所を追加';
+
+        badge.textContent = customSubMode === 'paint' ? '塗装カスタム' : '外装カスタム';
+        badge.className = customSubMode === 'paint'
+          ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-fuchsia-200/80 text-fuchsia-800'
+          : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-200/80 text-violet-800';
+      }
+    }
+
+    function toggleDispatch(checked) {
+      isDispatch = !!checked;
+      if (!isDispatch) {
+        dispatchAmount = 0;
+        const inp = document.getElementById('dispatch-amount-input');
+        if (inp) inp.value = '';
+      }
+      renderWorkModeUI();
+      calculateCurrent();
+    }
+
+    function setDispatchAmount(v) {
+      dispatchAmount = Math.max(0, Number(v) || 0);
+      calculateCurrent();
+    }
+
     function renderCalcItems() {
       const container = document.getElementById('calc-items-container');
-      if (!catalogItems.length) {
-        container.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">商品が登録されていません。「メンバー・設定」から追加してください。</p>';
+      const targetCategory = workMode === 'repair' ? 'repair' : customSubMode;
+      const filtered = catalogItems.filter(item => {
+        const cat = item.category || (item.name.includes('塗装') ? 'paint' : item.name.includes('カスタム') ? 'exterior' : 'repair');
+        return cat === targetCategory;
+      });
+      const modeLabel = workMode === 'repair' ? '修理' : customSubMode === 'paint' ? '塗装カスタム' : '外装カスタム';
+      if (!filtered.length) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4 bg-sky-50/40 rounded-2xl">${modeLabel}の項目がありません。上の「＋ この中に項目を追加」から追加してください。</p>`;
         return;
       }
-      container.innerHTML = catalogItems.map(item => {
+      container.innerHTML = filtered.map(item => {
         const qty = Math.max(0, parseInt(calcQuantities[item.id], 10) || 0);
-        return `<div class="p-4 sm:p-5 rounded-3xl bg-sky-50/60 border border-sky-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div><div class="flex flex-wrap items-center gap-2"><span class="font-bold text-slate-700 text-base">${escapeHtml(item.name)}</span><span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-sky-500 border border-sky-100 tabular-nums">1${escapeHtml(item.unit || '箇所')} ${formatYen(item.unitPrice)}</span></div><p class="text-sm font-bold text-sky-500 mt-1 tabular-nums">小計: <span id="item-subtotal-${escapeHtml(item.id)}">${formatYen(qty * item.unitPrice)}</span></p></div><div class="flex items-center gap-2 self-end sm:self-center"><button type="button" onclick="adjustItemQty('${escapeHtml(item.id)}', -1)" class="btn-bouncy w-10 h-10 rounded-full bg-white border border-sky-200 text-sky-500 font-bold text-lg">−</button><input type="number" id="item-qty-${escapeHtml(item.id)}" value="${qty}" min="0" oninput="setItemQty('${escapeHtml(item.id)}', this.value)" class="w-16 h-10 text-center text-lg font-bold tabular-nums bg-white border border-sky-200 rounded-full text-slate-700 outline-none"><button type="button" onclick="adjustItemQty('${escapeHtml(item.id)}', 1)" class="btn-bouncy w-10 h-10 rounded-full bg-sky-400 text-white font-bold text-lg">＋</button></div></div>`;
+        return `
+          <div class="p-4 rounded-3xl bg-sky-50/60 border border-sky-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-slate-700 text-base">${escapeHtml(item.name)}</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-sky-500 border border-sky-100 tabular-nums">1${escapeHtml(item.unit || '箇所')} ${formatYen(item.unitPrice)}</span>
+              </div>
+              <p class="text-sm font-bold text-sky-500 mt-1 tabular-nums">小計: <span id="item-subtotal-${escapeHtml(item.id)}">${formatYen(qty * item.unitPrice)}</span></p>
+            </div>
+            <div class="flex items-center gap-2 self-end sm:self-center">
+              <button type="button" onclick="adjustItemQty('${escapeHtml(item.id)}', -1)" class="btn-bouncy w-10 h-10 rounded-full bg-white border border-sky-200 text-sky-500 font-bold text-lg">−</button>
+              <input type="number" id="item-qty-${escapeHtml(item.id)}" value="${qty}" min="0" oninput="setItemQty('${escapeHtml(item.id)}', this.value)" class="w-16 h-10 text-center text-lg font-bold tabular-nums bg-white border border-sky-200 rounded-full text-slate-700 outline-none">
+              <button type="button" onclick="adjustItemQty('${escapeHtml(item.id)}', 1)" class="btn-bouncy w-10 h-10 rounded-full bg-sky-400 text-white font-bold text-lg">＋</button>
+            </div>
+          </div>`;
       }).join('');
     }
+
     function adjustItemQty(id, d) { setItemQty(id, (parseInt(calcQuantities[id], 10) || 0) + d); }
     function setItemQty(id, v) {
       const next = Math.max(0, parseInt(v, 10) || 0);
@@ -488,11 +1112,11 @@
       if (item && subEl) subEl.textContent = formatYen(next * item.unitPrice);
       calculateCurrent();
     }
+
     function addCustomRow() { extraRows.push({ id: 'extra_' + Date.now(), name: '', unitPrice: 0, qty: 1 }); renderExtraRows(); calculateCurrent(); }
     function removeCustomRow(id) { extraRows = extraRows.filter(r => r.id !== id); renderExtraRows(); calculateCurrent(); }
     function updateCustomRow(id, f, v) {
-      const r = extraRows.find(x => x.id === id);
-      if (!r) return;
+      const r = extraRows.find(x => x.id === id); if (!r) return;
       if (f === 'name') r.name = v;
       if (f === 'unitPrice') r.unitPrice = Math.max(0, Number(v) || 0);
       if (f === 'qty') r.qty = Math.max(0, parseInt(v, 10) || 0);
@@ -501,30 +1125,115 @@
     function renderExtraRows() {
       const c = document.getElementById('extra-rows-container');
       document.getElementById('extra-rows-empty').classList.toggle('hidden', extraRows.length > 0);
-      c.innerHTML = extraRows.map(r => `<div class="p-3.5 rounded-2xl bg-sky-50/50 border border-sky-100 grid grid-cols-12 gap-2 items-center"><input type="text" placeholder="項目名" value="${escapeHtml(r.name)}" oninput="updateCustomRow('${r.id}','name',this.value)" class="col-span-5 px-3 py-2 text-xs sm:text-sm bg-white border border-sky-200 rounded-xl outline-none"><input type="number" placeholder="単価" min="0" value="${r.unitPrice || ''}" oninput="updateCustomRow('${r.id}','unitPrice',this.value)" class="col-span-3 px-2.5 py-2 text-xs sm:text-sm tabular-nums bg-white border border-sky-200 rounded-xl outline-none"><input type="number" placeholder="数" min="0" value="${r.qty}" oninput="updateCustomRow('${r.id}','qty',this.value)" class="col-span-2 px-2 py-2 text-xs sm:text-sm text-center tabular-nums bg-white border border-sky-200 rounded-xl outline-none"><button type="button" onclick="removeCustomRow('${r.id}')" class="col-span-2 py-2 text-xs font-bold text-rose-500 bg-rose-50 rounded-xl">削除</button></div>`).join('');
+      c.innerHTML = extraRows.map(r => `
+        <div class="p-3 rounded-2xl bg-sky-50/50 border border-sky-100 grid grid-cols-12 gap-2 items-center">
+          <input type="text" placeholder="項目名" value="${escapeHtml(r.name)}" oninput="updateCustomRow('${r.id}','name',this.value)" class="col-span-5 px-3 py-2 text-xs sm:text-sm bg-white border border-sky-200 rounded-xl outline-none">
+          <input type="number" placeholder="単価" min="0" value="${r.unitPrice || ''}" oninput="updateCustomRow('${r.id}','unitPrice',this.value)" class="col-span-3 px-2.5 py-2 text-xs sm:text-sm tabular-nums bg-white border border-sky-200 rounded-xl outline-none">
+          <input type="number" placeholder="数" min="0" value="${r.qty}" oninput="updateCustomRow('${r.id}','qty',this.value)" class="col-span-2 px-2 py-2 text-xs sm:text-sm text-center tabular-nums bg-white border border-sky-200 rounded-xl outline-none">
+          <button type="button" onclick="removeCustomRow('${r.id}')" class="col-span-2 py-2 text-xs font-bold text-rose-500 bg-rose-50 rounded-xl">削除</button>
+        </div>`).join('');
     }
+
     function getCurrentLines() {
       const lines = [];
-      catalogItems.forEach(item => { const qty = Math.max(0, parseInt(calcQuantities[item.id], 10) || 0); if (qty > 0) lines.push({ name: item.name, unitPrice: item.unitPrice, qty, subtotal: qty * item.unitPrice }); });
-      extraRows.forEach(r => { const qty = Math.max(0, parseInt(r.qty, 10) || 0); const unitPrice = Math.max(0, Number(r.unitPrice) || 0); if (qty > 0 && unitPrice > 0) lines.push({ name: r.name.trim() || 'その他明細', unitPrice, qty, subtotal: qty * unitPrice }); });
+      catalogItems.forEach(item => {
+        const qty = Math.max(0, parseInt(calcQuantities[item.id], 10) || 0);
+        if (qty > 0) lines.push({ name: item.name, unitPrice: item.unitPrice, qty, subtotal: qty * item.unitPrice });
+      });
+      extraRows.forEach(r => {
+        const qty = Math.max(0, parseInt(r.qty, 10) || 0);
+        const unitPrice = Math.max(0, Number(r.unitPrice) || 0);
+        if (qty > 0 && unitPrice > 0) lines.push({ name: r.name.trim() || 'その他明細', unitPrice, qty, subtotal: qty * unitPrice });
+      });
       return lines;
     }
+
     function calculateCurrent() {
       const lines = getCurrentLines();
-      const total = lines.reduce((s, l) => s + l.subtotal, 0);
-      document.getElementById('summary-breakdown').innerHTML = lines.length ? lines.map(l => `<div class="flex justify-between text-xs sm:text-sm text-slate-600"><span class="truncate pr-2">${escapeHtml(l.name)} × ${l.qty}</span><span class="font-bold tabular-nums">${formatYen(l.subtotal)}</span></div>`).join('') : '<p class="text-xs text-slate-400">まだ入力がありません。</p>';
-      document.getElementById('summary-total').textContent = formatYen(total);
-      document.getElementById('summary-salary').textContent = formatYen(Math.round(total * SALARY_RATE));
+      const normalTotal = lines.reduce((s, l) => s + l.subtotal, 0);
+      const dispFee = (workMode === 'repair' && isDispatch) ? Math.max(0, Number(dispatchAmount) || 0) : 0;
+      const grandTotal = normalTotal + dispFee;
+      const baseSalary = Math.round(normalTotal * SALARY_RATE);
+      const totalSalary = baseSalary + dispFee;
+
+      let breakdownHtml = lines.map(l =>
+        `<div class="flex justify-between text-xs sm:text-sm text-slate-600"><span class="truncate pr-2">${escapeHtml(l.name)} × ${l.qty}</span><span class="font-bold tabular-nums">${formatYen(l.subtotal)}</span></div>`
+      ).join('');
+      if (dispFee > 0) {
+        breakdownHtml += `<div class="flex justify-between text-xs sm:text-sm text-amber-700 font-bold"><span class="truncate pr-2">出張修理（全額給料）</span><span class="tabular-nums">${formatYen(dispFee)}</span></div>`;
+      }
+      document.getElementById('summary-breakdown').innerHTML = breakdownHtml || '<p class="text-xs text-slate-400">まだ入力がありません。</p>';
+
+      document.getElementById('summary-normal-total').textContent = formatYen(normalTotal);
+      const dispRow = document.getElementById('summary-dispatch-row');
+      dispRow.classList.toggle('hidden', dispFee === 0);
+      document.getElementById('summary-dispatch-total').textContent = formatYen(dispFee);
+
+      document.getElementById('summary-total').textContent = formatYen(grandTotal);
+      document.getElementById('summary-salary').textContent = formatYen(totalSalary);
+      document.getElementById('summary-salary-formula').textContent = dispFee > 0
+        ? `箇所等の30%: ${formatYen(baseSalary)} ＋ 出張修理: ${formatYen(dispFee)}`
+        : `箇所等の30%: ${formatYen(baseSalary)}`;
     }
-    function resetCalcForm() { calcQuantities = {}; extraRows = []; renderCalcItems(); renderExtraRows(); calculateCurrent(); }
+
+    function resetCalcForm() {
+      calcQuantities = {};
+      extraRows = [];
+      isDispatch = false;
+      dispatchAmount = 0;
+      const cb = document.getElementById('dispatch-checkbox'); if (cb) cb.checked = false;
+      const inp = document.getElementById('dispatch-amount-input'); if (inp) inp.value = '';
+      renderWorkModeUI();
+      renderCalcItems();
+      renderExtraRows();
+      calculateCurrent();
+    }
+
     function saveRecord() {
       if (!selectedMember) return showToast('メンバーを選択してください', 'error');
       const lines = getCurrentLines();
-      if (!lines.length) return showToast('数量または明細を入力してください', 'error');
-      const total = lines.reduce((s, l) => s + l.subtotal, 0);
-      records.unshift({ id: 'rec_' + Date.now(), createdAt: new Date().toISOString(), member: selectedMember, lines, total, salary: Math.round(total * SALARY_RATE), status: 'unpaid', paidAt: null });
-      saveAllData(); updateBadge(); resetCalcForm(); showToast(`${selectedMember}さんのお給料を保存しました`);
+      const dispFee = (workMode === 'repair' && isDispatch) ? Math.max(0, Number(dispatchAmount) || 0) : 0;
+      if (!lines.length && dispFee <= 0) return showToast('箇所数または出張修理代を入力してください', 'error');
+
+      const normalTotal = lines.reduce((s, l) => s + l.subtotal, 0);
+      const grandTotal = normalTotal + dispFee;
+      const totalSalary = Math.round(normalTotal * SALARY_RATE) + dispFee;
+      const nowIso = new Date().toISOString();
+      const recId = 'rec_' + Date.now();
+
+      records.unshift({
+        id: recId,
+        createdAt: nowIso,
+        member: selectedMember,
+        workType: workMode,
+        lines,
+        dispatchFee: dispFee,
+        normalTotal,
+        total: grandTotal,
+        salary: totalSalary,
+        status: 'unpaid',
+        paidAt: null
+      });
+
+      // 「店のお金」に売上として自動反映
+      const label = workMode === 'repair' ? '修理' : (customSubMode === 'paint' ? '塗装カスタム' : '外装カスタム');
+      const detail = lines.map(l => `${l.name}×${l.qty}`).join('・') + (dispFee > 0 ? (lines.length ? '＋' : '') + '出張修理' : '');
+      shopTransactions.unshift({
+        id: 'tx_' + Date.now(),
+        createdAt: nowIso,
+        type: 'sale',
+        amount: grandTotal,
+        reason: `[${label}] ${selectedMember}: ${detail || '売上'}`,
+        refId: recId
+      });
+
+      saveAllData();
+      updateBadge();
+      resetCalcForm();
+      showToast(`${selectedMember}さんの給料を保存し、店のお金に反映しました`);
     }
+
+    // ==================== Tab 2: 給料支払い（鍵付き） ====================
     function renderFilterOptions() {
       const sel = document.getElementById('filter-member');
       const cur = sel.value;
@@ -532,97 +1241,490 @@
       sel.innerHTML = `<option value="all">すべてのメンバー</option>` + names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
       if (names.includes(cur)) sel.value = cur;
     }
+
     function renderPayPage() {
+      const lockedView = document.getElementById('pay-locked-view');
+      const contentView = document.getElementById('pay-content-view');
+
+      if (!isAdminUnlocked) {
+        contentView.classList.add('hidden');
+        lockedView.classList.remove('hidden');
+        lockedView.innerHTML = `
+          <div class="fluffy-card rounded-3xl p-8 text-center max-w-md mx-auto space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-full bg-sky-100 text-sky-500 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+            </div>
+            <h2 class="text-lg font-bold text-slate-700">給料支払いはロックされています</h2>
+            <p class="text-xs text-slate-500 leading-relaxed">右上のパスワード欄、または下のボタンから解除してください。<br>一度解除すると他のタブもすべてそのまま操作できます。</p>
+            <button type="button" onclick="openPasswordModal()" class="btn-bouncy px-6 py-3 rounded-full bg-sky-400 hover:bg-sky-500 text-white font-bold text-sm shadow-sm">パスワードを入力して解除</button>
+          </div>`;
+        return;
+      }
+
+      lockedView.classList.add('hidden');
+      contentView.classList.remove('hidden');
+      renderFilterOptions();
       updateBadge();
+
       const unpaid = records.filter(r => r.status !== 'paid');
       const paid = records.filter(r => r.status === 'paid');
       document.getElementById('kpi-unpaid-total').textContent = formatYen(unpaid.reduce((s, r) => s + (Number(r.salary) || 0), 0));
       document.getElementById('kpi-paid-count').textContent = `${paid.length}件`;
+
       const names = Array.from(new Set([...members, ...records.map(r => r.member)]));
       document.getElementById('member-cards-grid').innerHTML = names.map(name => {
         const mine = unpaid.filter(r => r.member === name);
         const sum = mine.reduce((s, r) => s + (Number(r.salary) || 0), 0);
-        return `<div class="fluffy-card rounded-3xl p-5 flex flex-col justify-between gap-4"><div><div class="flex items-center justify-between"><span class="font-bold text-slate-700 text-base">${escapeHtml(name)}</span><span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-500 border border-sky-100 tabular-nums">未払い ${mine.length}件</span></div><p class="text-2xl font-bold text-sky-500 tabular-nums mt-2">${formatYen(sum)}</p></div><button type="button" data-pay-member="${escapeHtml(name)}" ${sum === 0 ? 'disabled' : ''} class="pay-member-btn btn-bouncy w-full py-2.5 rounded-full text-xs font-bold ${sum === 0 ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-emerald-300 hover:bg-emerald-400 text-emerald-950'}">まとめてお支払い済にする</button></div>`;
+        return `
+          <div class="fluffy-card rounded-3xl p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-700 text-base">${escapeHtml(name)}</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-500 border border-sky-100 tabular-nums">未払い ${mine.length}件</span>
+              </div>
+              <p class="text-2xl font-bold text-sky-500 tabular-nums mt-2">${formatYen(sum)}</p>
+            </div>
+            <button type="button" data-pay-member="${escapeHtml(name)}" ${sum === 0 ? 'disabled' : ''} class="pay-member-btn btn-bouncy w-full py-2.5 rounded-full text-xs font-bold ${sum === 0 ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-emerald-300 hover:bg-emerald-400 text-emerald-950'}">まとめてお支払い済にする</button>
+          </div>`;
       }).join('');
+
       const fm = document.getElementById('filter-member').value;
       const fs = document.getElementById('filter-status').value;
       const filtered = records.filter(r => (fm === 'all' || r.member === fm) && (fs === 'all' || r.status === fs));
       document.getElementById('history-count-badge').textContent = `${filtered.length}件`;
-      document.getElementById('history-empty').classList.toggle('hidden', filtered.length > 0);
       document.getElementById('history-tbody').innerHTML = filtered.map(r => {
-        const summaryText = (r.lines || []).map(l => `${l.name}×${l.qty}`).join('、') || '-';
+        const isCustom = r.workType === 'exterior' || r.workType === 'paint' || r.workType === 'custom';
+        const typeLabel = r.workType === 'exterior' ? '外装カスタム' : r.workType === 'paint' ? '塗装カスタム' : r.workType === 'custom' ? 'カスタム' : '修理';
+        const badgeStyle = r.workType === 'paint' ? 'bg-fuchsia-100 text-fuchsia-700' : isCustom ? 'bg-violet-100 text-violet-700' : 'bg-sky-100 text-sky-700';
+        const dispFee = Number(r.dispatchFee) || 0;
+        const lineText = (r.lines || []).map(l => `${l.name}×${l.qty}`).join('、');
+        const summaryText = lineText + (dispFee > 0 ? (lineText ? ' ＋ ' : '') + `出張修理(${formatYen(dispFee)})` : '') || '-';
         const isPaid = r.status === 'paid';
-        return `<tr class="hover:bg-sky-50/40"><td class="px-5 py-3.5 text-xs text-slate-500 whitespace-nowrap tabular-nums">${formatDate(r.createdAt)}</td><td class="px-5 py-3.5 font-bold text-slate-700 whitespace-nowrap">${escapeHtml(r.member)}</td><td class="px-5 py-3.5 text-xs text-slate-600">${escapeHtml(summaryText)}</td><td class="px-5 py-3.5 text-right font-bold text-slate-700 tabular-nums whitespace-nowrap">${formatYen(r.total)}</td><td class="px-5 py-3.5 text-right font-bold text-sky-500 tabular-nums whitespace-nowrap">${formatYen(r.salary)}</td><td class="px-5 py-3.5 text-center whitespace-nowrap">${isPaid ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">支払済</span>' : '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-600">未払い</span>'}</td><td class="px-5 py-3.5 text-right whitespace-nowrap space-x-1.5">${isPaid ? `<button type="button" onclick="requestAuth('revert','${r.id}')" class="btn-bouncy px-3 py-1 rounded-full text-xs font-bold text-slate-500 bg-slate-100">未払いに戻す</button>` : ''}<button type="button" onclick="requestAuth('edit','${r.id}')" class="btn-bouncy px-3 py-1 rounded-full text-xs font-bold text-sky-600 bg-sky-50">訂正</button></td></tr>`;
+        return `
+          <tr class="hover:bg-sky-50/40">
+            <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap tabular-nums">${formatDate(r.createdAt)}</td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeStyle}">${typeLabel}</span>
+            </td>
+            <td class="px-4 py-3 font-bold text-slate-700 whitespace-nowrap">${escapeHtml(r.member)}</td>
+            <td class="px-4 py-3 text-xs text-slate-600">${escapeHtml(summaryText)}</td>
+            <td class="px-4 py-3 text-right font-bold text-slate-700 tabular-nums whitespace-nowrap">${formatYen(r.total)}</td>
+            <td class="px-4 py-3 text-right font-bold text-sky-500 tabular-nums whitespace-nowrap">${formatYen(r.salary)}</td>
+            <td class="px-4 py-3 text-center whitespace-nowrap">${isPaid ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">支払済</span>' : '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-600">未払い</span>'}</td>
+            <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+              ${isPaid ? `<button type="button" onclick="revertRecord('${r.id}')" class="btn-bouncy px-2.5 py-1 rounded-full text-xs font-bold text-slate-500 bg-slate-100 hover:bg-slate-200">未払いに戻す</button>` : ''}
+              <button type="button" onclick="openEditModal('${r.id}')" class="btn-bouncy px-2.5 py-1 rounded-full text-xs font-bold text-sky-600 bg-sky-50 hover:bg-sky-100">訂正</button>
+            </td>
+          </tr>`;
       }).join('');
     }
+
     function openPayConfirmModal(name) {
       payTargetMember = name;
       const mine = records.filter(r => r.member === name && r.status !== 'paid');
+      const totalPay = mine.reduce((s, r) => s + (Number(r.salary) || 0), 0);
       document.getElementById('pay-modal-title').textContent = `${name}さんをお支払い済みにしますか？`;
-      document.getElementById('pay-modal-desc').textContent = `未払い ${mine.length}件（合計 ${formatYen(mine.reduce((s, r) => s + (Number(r.salary) || 0), 0))}）を支払済みにします。`;
+      document.getElementById('pay-modal-desc').textContent = `未払い ${mine.length}件（合計 ${formatYen(totalPay)}）を支払済みにします。`;
       const m = document.getElementById('modal-pay-confirm'); m.classList.remove('hidden'); m.classList.add('flex');
     }
     function closePayConfirmModal() { payTargetMember = null; const m = document.getElementById('modal-pay-confirm'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
     function executeMemberPayment() {
       if (!payTargetMember) return;
       const now = new Date().toISOString();
-      records.forEach(r => { if (r.member === payTargetMember && r.status !== 'paid') { r.status = 'paid'; r.paidAt = now; } });
-      saveAllData(); closePayConfirmModal(); renderPayPage(); showToast(`${payTargetMember}さんをお支払い済みにしました`);
+      let paidTotal = 0;
+      let count = 0;
+      records.forEach(r => {
+        if (r.member === payTargetMember && r.status !== 'paid') {
+          r.status = 'paid';
+          r.paidAt = now;
+          paidTotal += (Number(r.salary) || 0);
+          count++;
+        }
+      });
+      if (paidTotal > 0) {
+        shopTransactions.unshift({
+          id: 'tx_sal_' + Date.now(),
+          createdAt: now,
+          type: 'salary',
+          amount: -paidTotal,
+          reason: `給料支払: ${payTargetMember}（${count}件）`
+        });
+      }
+      saveAllData();
+      closePayConfirmModal();
+      renderPayPage();
+      showToast(`${payTargetMember}さんへ ${formatYen(paidTotal)} を支払済みにしました`);
     }
-    function requestAuth(type, recordId = null) {
-      pendingAuthAction = { type, recordId };
-      document.getElementById('auth-password-input').value = '';
-      document.getElementById('auth-error-msg').classList.add('hidden');
-      const m = document.getElementById('modal-password'); m.classList.remove('hidden'); m.classList.add('flex');
-      setTimeout(() => document.getElementById('auth-password-input').focus(), 50);
+
+    function revertRecord(id) {
+      const r = records.find(x => x.id === id);
+      if (!r) return;
+      r.status = 'unpaid';
+      r.paidAt = null;
+      saveAllData();
+      renderPayPage();
+      showToast('未払いに戻しました');
     }
-    function closePasswordModal() { pendingAuthAction = null; const m = document.getElementById('modal-password'); m.classList.add('hidden'); m.classList.remove('flex'); }
-    function submitPasswordAuth(e) {
-      e.preventDefault();
-      if (document.getElementById('auth-password-input').value !== ADMIN_PASSWORD) return document.getElementById('auth-error-msg').classList.remove('hidden');
-      const action = pendingAuthAction; closePasswordModal(); if (!action) return;
-      if (action.type === 'settings') { isSettingsUnlocked = true; renderSettingsTab(); }
-      else if (action.type === 'edit') openEditModal(action.recordId);
-      else if (action.type === 'revert') { const r = records.find(x => x.id === action.recordId); if (r) { r.status = 'unpaid'; r.paidAt = null; saveAllData(); renderPayPage(); showToast('未払いに戻しました'); } }
-    }
+
     function openEditModal(id) {
       const r = records.find(x => x.id === id); if (!r) return;
-      editingRecordId = id; editingLines = JSON.parse(JSON.stringify(r.lines || []));
+      editingRecordId = id;
+      editingLines = JSON.parse(JSON.stringify(r.lines || []));
       const sel = document.getElementById('edit-member');
       const names = Array.from(new Set([...members, r.member]));
       sel.innerHTML = names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
-      sel.value = r.member; document.getElementById('edit-status').value = r.status || 'unpaid';
+      sel.value = r.member;
+      document.getElementById('edit-work-type').value = r.workType || 'repair';
+      document.getElementById('edit-dispatch').value = Number(r.dispatchFee) || 0;
+      document.getElementById('edit-status').value = r.status || 'unpaid';
       renderEditLines();
       const m = document.getElementById('modal-edit'); m.classList.remove('hidden'); m.classList.add('flex');
     }
     function closeEditModal() { editingRecordId = null; editingLines = []; const m = document.getElementById('modal-edit'); m.classList.add('hidden'); m.classList.remove('flex'); }
     function renderEditLines() {
-      document.getElementById('edit-items-list').innerHTML = editingLines.map((l, i) => `<div class="p-3 rounded-2xl bg-sky-50/60 border border-sky-100 grid grid-cols-12 gap-2 items-center text-xs"><input type="text" value="${escapeHtml(l.name)}" oninput="updateEditLine(${i},'name',this.value)" class="col-span-5 px-2.5 py-1.5 bg-white border border-sky-200 rounded-xl outline-none"><input type="number" min="0" value="${l.unitPrice}" oninput="updateEditLine(${i},'unitPrice',this.value)" class="col-span-4 px-2 py-1.5 bg-white border border-sky-200 rounded-xl tabular-nums outline-none"><input type="number" min="0" value="${l.qty}" oninput="updateEditLine(${i},'qty',this.value)" class="col-span-3 px-2 py-1.5 bg-white border border-sky-200 rounded-xl text-center tabular-nums outline-none"></div>`).join('');
+      document.getElementById('edit-items-list').innerHTML = editingLines.map((l, i) => `
+        <div class="p-3 rounded-2xl bg-sky-50/60 border border-sky-100 grid grid-cols-12 gap-2 items-center text-xs">
+          <input type="text" value="${escapeHtml(l.name)}" oninput="updateEditLine(${i},'name',this.value)" class="col-span-5 px-2.5 py-1.5 bg-white border border-sky-200 rounded-xl outline-none">
+          <input type="number" min="0" value="${l.unitPrice}" oninput="updateEditLine(${i},'unitPrice',this.value)" class="col-span-4 px-2 py-1.5 bg-white border border-sky-200 rounded-xl tabular-nums outline-none">
+          <input type="number" min="0" value="${l.qty}" oninput="updateEditLine(${i},'qty',this.value)" class="col-span-3 px-2 py-1.5 bg-white border border-sky-200 rounded-xl text-center tabular-nums outline-none">
+        </div>`).join('');
       updateEditPreview();
     }
-    function updateEditLine(i, f, v) { const l = editingLines[i]; if (!l) return; if (f === 'name') l.name = v; if (f === 'unitPrice') l.unitPrice = Math.max(0, Number(v) || 0); if (f === 'qty') l.qty = Math.max(0, parseInt(v, 10) || 0); updateEditPreview(); }
+    function updateEditLine(i, f, v) {
+      const l = editingLines[i]; if (!l) return;
+      if (f === 'name') l.name = v;
+      if (f === 'unitPrice') l.unitPrice = Math.max(0, Number(v) || 0);
+      if (f === 'qty') l.qty = Math.max(0, parseInt(v, 10) || 0);
+      updateEditPreview();
+    }
     function updateEditPreview() {
-      const total = editingLines.reduce((s, l) => s + (Number(l.unitPrice) || 0) * (parseInt(l.qty, 10) || 0), 0);
-      document.getElementById('edit-preview-total').textContent = formatYen(total);
-      document.getElementById('edit-preview-salary').textContent = formatYen(Math.round(total * SALARY_RATE));
+      const normalTotal = editingLines.reduce((s, l) => s + (Number(l.unitPrice) || 0) * (parseInt(l.qty, 10) || 0), 0);
+      const dispFee = Math.max(0, Number(document.getElementById('edit-dispatch').value) || 0);
+      document.getElementById('edit-preview-total').textContent = formatYen(normalTotal + dispFee);
+      document.getElementById('edit-preview-salary').textContent = formatYen(Math.round(normalTotal * SALARY_RATE) + dispFee);
     }
     function saveEditedRecord(e) {
       e.preventDefault();
       const r = records.find(x => x.id === editingRecordId); if (!r) return;
       const lines = editingLines.map(l => ({ name: (l.name || '明細').trim(), unitPrice: Math.max(0, Number(l.unitPrice) || 0), qty: Math.max(0, parseInt(l.qty, 10) || 0) })).filter(l => l.qty > 0 && l.unitPrice > 0).map(l => ({ ...l, subtotal: l.unitPrice * l.qty }));
-      const total = lines.reduce((s, l) => s + l.subtotal, 0);
-      r.member = document.getElementById('edit-member').value; r.lines = lines; r.total = total; r.salary = Math.round(total * SALARY_RATE);
-      r.status = document.getElementById('edit-status').value; r.paidAt = r.status === 'paid' ? (r.paidAt || new Date().toISOString()) : null;
+      const normalTotal = lines.reduce((s, l) => s + l.subtotal, 0);
+      const dispFee = Math.max(0, Number(document.getElementById('edit-dispatch').value) || 0);
+      r.member = document.getElementById('edit-member').value;
+      r.workType = document.getElementById('edit-work-type').value;
+      r.lines = lines;
+      r.dispatchFee = dispFee;
+      r.normalTotal = normalTotal;
+      r.total = normalTotal + dispFee;
+      r.salary = Math.round(normalTotal * SALARY_RATE) + dispFee;
+      r.status = document.getElementById('edit-status').value;
+      r.paidAt = r.status === 'paid' ? (r.paidAt || new Date().toISOString()) : null;
+
+      // 連動する売上履歴も更新
+      const tx = shopTransactions.find(t => t.type === 'sale' && t.refId === r.id);
+      if (tx) tx.amount = r.total;
+
       saveAllData(); closeEditModal(); renderPayPage(); showToast('記録を更新しました');
     }
-    function deleteEditingRecord() { records = records.filter(x => x.id !== editingRecordId); saveAllData(); closeEditModal(); renderPayPage(); showToast('記録を削除しました'); }
+    function deleteEditingRecord() {
+      shopTransactions = shopTransactions.filter(t => !(t.type === 'sale' && t.refId === editingRecordId));
+      records = records.filter(x => x.id !== editingRecordId);
+      saveAllData(); closeEditModal(); renderPayPage(); showToast('記録を削除しました');
+    }
 
-    function renderSettingsTab() {
-      const root = document.getElementById('settings-root');
-      if (!isSettingsUnlocked) {
-        root.innerHTML = `<div class="fluffy-card rounded-3xl p-8 text-center max-w-md mx-auto space-y-4"><h2 class="text-lg font-bold text-slate-700">メンバー・設定はロックされています</h2><p class="text-xs text-slate-500">商品追加やメンバーの変更には管理者パスワードが必要です。</p><button type="button" onclick="requestAuth('settings')" class="btn-bouncy px-6 py-3 rounded-full bg-sky-400 hover:bg-sky-500 text-white font-bold text-sm">パスワードを入力して開く</button></div>`;
+    // ==================== Tab 3: 素材購入 ====================
+    function updateMatPreview() {
+      const qty = Math.max(1, parseInt(document.getElementById('mat-qty').value, 10) || 1);
+      const price = Math.max(0, Number(document.getElementById('mat-price').value) || 0);
+      document.getElementById('mat-total-preview').textContent = formatYen(qty * price);
+    }
+
+    function addMaterialPurchase(e) {
+      e.preventDefault();
+      const date = document.getElementById('mat-date').value || todayInputVal();
+      const name = document.getElementById('mat-name').value.trim();
+      const store = document.getElementById('mat-store').value.trim();
+      const qty = Math.max(1, parseInt(document.getElementById('mat-qty').value, 10) || 1);
+      const unitPrice = Math.max(0, Number(document.getElementById('mat-price').value) || 0);
+      const memo = document.getElementById('mat-memo').value.trim();
+      const syncShop = document.getElementById('mat-sync-shop').checked;
+      const total = qty * unitPrice;
+
+      if (!name || !store) return showToast('素材名と購入店を入力してください', 'error');
+      if (!storeTabs.includes(store)) storeTabs.push(store);
+
+      const matId = 'mat_' + Date.now();
+      materials.unshift({ id: matId, date, name, store, qty, unitPrice, total, memo, synced: syncShop });
+
+      if (syncShop && total > 0) {
+        shopTransactions.unshift({
+          id: 'tx_mat_' + Date.now(),
+          createdAt: new Date(date + 'T12:00:00').toISOString(),
+          type: 'material',
+          amount: -total,
+          reason: `素材購入: ${name}（${store}）×${qty}`,
+          refId: matId
+        });
+      }
+
+      document.getElementById('mat-name').value = '';
+      document.getElementById('mat-price').value = '';
+      document.getElementById('mat-qty').value = '1';
+      document.getElementById('mat-memo').value = '';
+      updateMatPreview();
+      saveAllData();
+      renderMaterialsPage();
+      showToast(`「${name}」を購入記録に追加しました`);
+    }
+
+    function deleteMaterial(id) {
+      materials = materials.filter(m => m.id !== id);
+      shopTransactions = shopTransactions.filter(t => !(t.type === 'material' && t.refId === id));
+      saveAllData();
+      renderMaterialsPage();
+      showToast('素材記録を削除しました');
+    }
+
+    function addMaterialPreset() {
+      const nameEl = document.getElementById('new-preset-name');
+      const name = (nameEl?.value || '').trim();
+      if (!name) return showToast('素材名を入力してください', 'error');
+      matPresets.push({ name });
+      nameEl.value = '';
+      saveAllData();
+      renderMaterialsPage();
+      showToast('よく使う素材に追加しました');
+    }
+
+    function applyMatPreset(name) {
+      document.getElementById('mat-name').value = name;
+      document.getElementById('mat-price').focus();
+    }
+
+    function selectStoreTab(tabName) {
+      activeStoreTab = tabName;
+      renderMaterialsPage();
+    }
+
+    function addStoreTab(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-store-tab-input');
+      const storeName = (input?.value || '').trim();
+      if (!storeName) return;
+      if (storeName === 'すべて') return showToast('「すべて」以外の名前を入力してください', 'error');
+      if (!storeTabs.includes(storeName)) {
+        storeTabs.push(storeName);
+      }
+      activeStoreTab = storeName;
+      input.value = '';
+      saveAllData();
+      renderMaterialsPage();
+      showToast(`素材屋タブ「${storeName}」を追加しました`);
+    }
+
+    function pickStoreForForm(storeName) {
+      const storeInput = document.getElementById('mat-store');
+      if (storeInput) storeInput.value = storeName;
+      renderStoreFormSelectorTabs(storeName);
+    }
+
+    function renderStoreFormSelectorTabs(currentVal) {
+      const el = document.getElementById('mat-store-selector-tabs');
+      if (!el) return;
+      const list = Array.from(new Set([...storeTabs, ...materials.map(m => m.store).filter(Boolean)]));
+      el.innerHTML = list.map(name => {
+        const active = name === currentVal;
+        return `<button type="button" onclick="pickStoreForForm('${escapeHtml(name)}')" class="btn-bouncy px-3 py-1 rounded-full text-[11px] font-bold border transition-all ${active ? 'bg-sky-400 text-white border-sky-400' : 'bg-white text-slate-600 border-sky-200 hover:border-sky-400'}">${escapeHtml(name)}</button>`;
+      }).join('');
+    }
+
+    function renderMaterialsPage() {
+      const lockedView = document.getElementById('mat-locked-view');
+      const contentView = document.getElementById('mat-content-view');
+
+      if (!isAdminUnlocked) {
+        contentView.classList.add('hidden');
+        lockedView.classList.remove('hidden');
+        renderLockedCard('mat-locked-view', '素材購入');
         return;
       }
+
+      lockedView.classList.add('hidden');
+      contentView.classList.remove('hidden');
+
+      const dateInput = document.getElementById('mat-date');
+      if (dateInput && !dateInput.value) dateInput.value = todayInputVal();
+
+      // 購入店タブ描画
+      const allStores = Array.from(new Set(['すべて', ...storeTabs, ...materials.map(m => m.store).filter(Boolean)]));
+      if (!allStores.includes(activeStoreTab)) activeStoreTab = 'すべて';
+
+      document.getElementById('store-tabs-container').innerHTML = allStores.map(tabName => {
+        const isActive = activeStoreTab === tabName;
+        return `<button type="button" onclick="selectStoreTab('${escapeHtml(tabName)}')" class="btn-bouncy px-4 py-2 rounded-full text-xs font-bold border transition-all ${isActive ? 'bg-violet-400 text-white border-violet-400 shadow-sm' : 'bg-white text-slate-600 border-sky-200 hover:border-violet-300'}">${escapeHtml(tabName)}</button>`;
+      }).join('');
+
+      const defaultStoreForForm = activeStoreTab === 'すべて' ? (storeTabs[0] || 'ホームセンター') : activeStoreTab;
+      document.getElementById('mat-form-store-label').textContent = activeStoreTab;
+      const storeInput = document.getElementById('mat-store');
+      if (storeInput && document.activeElement !== storeInput) {
+        storeInput.value = defaultStoreForForm;
+      }
+      renderStoreFormSelectorTabs(storeInput ? storeInput.value : defaultStoreForForm);
+      // サジェスト更新
+      const nameSet = Array.from(new Set([...materials.map(m => m.name), ...matPresets.map(p => p.name)]));
+      document.getElementById('mat-name-suggestions').innerHTML = nameSet.map(n => `<option value="${escapeHtml(n)}">`).join('');
+
+      // プリセット表示
+      document.getElementById('mat-presets-list').innerHTML = matPresets.map(p =>
+        `<button type="button" onclick="applyMatPreset('${escapeHtml(p.name)}')" class="btn-bouncy px-3 py-1.5 rounded-full bg-violet-50 hover:bg-violet-100 border border-violet-200 text-xs font-bold text-violet-700">${escapeHtml(p.name)}</button>`
+      ).join('') || '<span class="text-xs text-slate-400">未登録</span>';
+
+      const filtered = materials.filter(m => activeStoreTab === 'すべて' || m.store === activeStoreTab);
+      const totalSum = filtered.reduce((s, m) => s + (Number(m.total) || 0), 0);
+      document.getElementById('mat-kpi-label').textContent = `${activeStoreTab} の素材購入 合計`;
+      document.getElementById('mat-kpi-total').textContent = formatYen(totalSum);
+      document.getElementById('mat-count-badge').textContent = `${filtered.length}件`;
+      document.getElementById('mat-empty').classList.toggle('hidden', filtered.length > 0);
+
+      document.getElementById('mat-tbody').innerHTML = filtered.map(m => `
+        <tr class="hover:bg-sky-50/40">
+          <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap tabular-nums">${escapeHtml(m.date)}</td>
+          <td class="px-4 py-3">
+            <div class="font-bold text-slate-700 text-xs sm:text-sm">${escapeHtml(m.name)} <span class="text-slate-400 font-normal">×${m.qty}</span></div>
+            ${m.memo ? `<div class="text-[11px] text-slate-400">${escapeHtml(m.memo)}</div>` : ''}
+          </td>
+          <td class="px-4 py-3 whitespace-nowrap">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-600 border border-sky-100">${escapeHtml(m.store)}</span>
+          </td>
+          <td class="px-4 py-3 text-right font-bold text-violet-600 tabular-nums whitespace-nowrap">${formatYen(m.total)}</td>
+          <td class="px-4 py-3 text-right whitespace-nowrap">
+            <button type="button" onclick="deleteMaterial('${m.id}')" class="btn-bouncy px-2.5 py-1 rounded-full text-xs font-bold text-rose-500 bg-rose-50 hover:bg-rose-100">削除</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    // ==================== Tab 4: 店のお金 ====================
+    function setCashFlowType(type) {
+      cashFlowType = type;
+      const inBtn = document.getElementById('cash-type-in');
+      const outBtn = document.getElementById('cash-type-out');
+      const submitBtn = document.getElementById('cash-submit-btn');
+
+      if (type === 'in') {
+        inBtn.className = 'btn-bouncy py-2.5 rounded-full text-xs sm:text-sm font-bold border-2 bg-emerald-100 border-emerald-400 text-emerald-800';
+        outBtn.className = 'btn-bouncy py-2.5 rounded-full text-xs sm:text-sm font-bold border-2 bg-white border-sky-100 text-slate-500';
+        submitBtn.className = 'btn-bouncy w-full py-3 rounded-full bg-emerald-400 hover:bg-emerald-500 text-white font-bold text-sm shadow-md shadow-emerald-200/70';
+        submitBtn.textContent = '入金（＋）として記録する';
+      } else {
+        outBtn.className = 'btn-bouncy py-2.5 rounded-full text-xs sm:text-sm font-bold border-2 bg-rose-100 border-rose-400 text-rose-800';
+        inBtn.className = 'btn-bouncy py-2.5 rounded-full text-xs sm:text-sm font-bold border-2 bg-white border-sky-100 text-slate-500';
+        submitBtn.className = 'btn-bouncy w-full py-3 rounded-full bg-rose-400 hover:bg-rose-500 text-white font-bold text-sm shadow-md shadow-rose-200/70';
+        submitBtn.textContent = '出金（ー）として記録する';
+      }
+    }
+
+    function addManualCashFlow(e) {
+      e.preventDefault();
+      const amount = Math.max(1, Number(document.getElementById('cash-amount').value) || 0);
+      const reason = document.getElementById('cash-reason').value.trim();
+      if (!reason) return showToast('理由・メモを入力してください', 'error');
+
+      shopTransactions.unshift({
+        id: 'tx_man_' + Date.now(),
+        createdAt: new Date().toISOString(),
+        type: 'manual',
+        amount: cashFlowType === 'in' ? amount : -amount,
+        reason
+      });
+
+      document.getElementById('cash-amount').value = '';
+      document.getElementById('cash-reason').value = '';
+      saveAllData();
+      renderShopPage();
+      showToast(cashFlowType === 'in' ? `${formatYen(amount)} を入れました` : `${formatYen(amount)} を抜きました`);
+    }
+
+    function deleteShopTx(id) {
+      shopTransactions = shopTransactions.filter(t => t.id !== id);
+      saveAllData();
+      renderShopPage();
+      showToast('履歴を削除しました');
+    }
+
+    function renderShopPage() {
+      const lockedView = document.getElementById('shop-locked-view');
+      const contentView = document.getElementById('shop-content-view');
+
+      if (!isAdminUnlocked) {
+        contentView.classList.add('hidden');
+        lockedView.classList.remove('hidden');
+        renderLockedCard('shop-locked-view', '店のお金');
+        return;
+      }
+
+      lockedView.classList.add('hidden');
+      contentView.classList.remove('hidden');
+
+      const salesSum = shopTransactions.filter(t => t.type === 'sale').reduce((s, t) => s + t.amount, 0);
+      const salarySum = shopTransactions.filter(t => t.type === 'salary').reduce((s, t) => s + Math.abs(t.amount), 0);
+      const matSum = shopTransactions.filter(t => t.type === 'material').reduce((s, t) => s + Math.abs(t.amount), 0);
+      const manualSum = shopTransactions.filter(t => t.type === 'manual').reduce((s, t) => s + t.amount, 0);
+      const balance = salesSum - salarySum - matSum + manualSum;
+
+      document.getElementById('shop-balance').textContent = formatYen(balance);
+      document.getElementById('shop-kpi-sales').textContent = formatYen(salesSum);
+      document.getElementById('shop-kpi-salary').textContent = formatYen(salarySum);
+      document.getElementById('shop-kpi-materials').textContent = formatYen(matSum);
+      document.getElementById('shop-kpi-manual').textContent = (manualSum >= 0 ? '+' : '') + formatYen(manualSum);
+
+      const ft = document.getElementById('shop-filter-type').value;
+      const filtered = shopTransactions.filter(t => ft === 'all' || t.type === ft);
+      document.getElementById('shop-count-badge').textContent = `${filtered.length}件`;
+      document.getElementById('shop-empty').classList.toggle('hidden', filtered.length > 0);
+
+      const typeBadge = {
+        sale: '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700">売上</span>',
+        salary: '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">給料支払</span>',
+        material: '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 text-violet-700">素材購入</span>',
+        manual: '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">手動</span>'
+      };
+
+      document.getElementById('shop-tbody').innerHTML = filtered.map(t => {
+        const isPos = t.amount >= 0;
+        return `
+          <tr class="hover:bg-sky-50/40">
+            <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap tabular-nums">${formatDate(t.createdAt)}</td>
+            <td class="px-4 py-3 whitespace-nowrap">${typeBadge[t.type] || ''}</td>
+            <td class="px-4 py-3 text-xs text-slate-700 font-medium">${escapeHtml(t.reason)}</td>
+            <td class="px-4 py-3 text-right font-bold tabular-nums whitespace-nowrap ${isPos ? 'text-emerald-600' : 'text-rose-500'}">${isPos ? '+' : ''}${formatYen(t.amount)}</td>
+            <td class="px-4 py-3 text-right whitespace-nowrap">
+              <button type="button" onclick="deleteShopTx('${t.id}')" class="btn-bouncy px-2.5 py-1 rounded-full text-xs font-bold text-slate-400 hover:text-rose-500 bg-slate-50 hover:bg-rose-50">削除</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    // ==================== Tab 5: メンバー・設定（鍵付き） ====================
+    function renderSettingsTab() {
+      const root = document.getElementById('settings-root');
+      if (!isAdminUnlocked) {
+        root.innerHTML = `
+          <div class="fluffy-card rounded-3xl p-8 text-center max-w-md mx-auto space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-full bg-sky-100 text-sky-500 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+            </div>
+            <h2 class="text-lg font-bold text-slate-700">メンバー・設定はロックされています</h2>
+            <p class="text-xs text-slate-500 leading-relaxed">商品追加やメンバーの変更には管理者パスワードが必要です。<br>右上のパスワード欄からも解除できます。</p>
+            <button type="button" onclick="openPasswordModal()" class="btn-bouncy px-6 py-3 rounded-full bg-sky-400 hover:bg-sky-500 text-white font-bold text-sm">パスワードを入力して開く</button>
+          </div>`;
+        return;
+      }
+
       root.innerHTML = `
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div class="fluffy-card rounded-3xl p-6 space-y-4">
@@ -637,20 +1739,23 @@
           </div>
 
           <div class="fluffy-card rounded-3xl p-6 space-y-4">
-            <h2 class="text-base font-bold text-slate-700">商品・単価設定</h2>
+            <h2 class="text-base font-bold text-slate-700">商品・単価設定（修理 / カスタム）</h2>
 
             <form onsubmit="addCatalogItem(event)" class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200/70 space-y-2.5">
-              <p class="text-xs font-bold text-sky-600">新しい商品を追加</p>
+              <p class="text-xs font-bold text-sky-600">新しい項目を追加</p>
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                <input type="text" id="new-item-name" placeholder="商品名（例：塗装箇所）" required
-                  class="sm:col-span-5 px-3 py-2 text-xs sm:text-sm bg-white border border-sky-200 rounded-xl outline-none">
-                <input type="number" id="new-item-price" placeholder="単価（円）" min="0" required
-                  class="sm:col-span-4 px-3 py-2 text-xs sm:text-sm tabular-nums bg-white border border-sky-200 rounded-xl outline-none">
-                <input type="text" id="new-item-unit" placeholder="単位" value="箇所"
-                  class="sm:col-span-3 px-3 py-2 text-xs sm:text-sm bg-white border border-sky-200 rounded-xl outline-none">
+                <select id="new-item-category" class="sm:col-span-4 px-2.5 py-2 text-xs bg-white border border-sky-200 rounded-xl outline-none font-bold text-slate-700">
+                  <option value="repair">修理</option>
+                  <option value="custom">カスタム</option>
+                </select>
+                <input type="text" id="new-item-name" placeholder="項目名（例：塗装箇所）" required class="sm:col-span-8 px-3 py-2 text-xs sm:text-sm bg-white border border-sky-200 rounded-xl outline-none">
+              </div>
+              <div class="grid grid-cols-12 gap-2">
+                <input type="number" id="new-item-price" placeholder="単価（円）" min="0" required class="col-span-7 px-3 py-2 text-xs sm:text-sm tabular-nums bg-white border border-sky-200 rounded-xl outline-none">
+                <input type="text" id="new-item-unit" placeholder="単位" value="箇所" class="col-span-5 px-3 py-2 text-xs sm:text-sm bg-white border border-sky-200 rounded-xl outline-none">
               </div>
               <button type="submit" class="btn-bouncy w-full py-2 rounded-full bg-sky-400 hover:bg-sky-500 text-white text-xs font-bold shadow-sm">
-                商品を追加する
+                項目を追加する
               </button>
             </form>
 
@@ -658,88 +1763,59 @@
               ${catalogItems.map(item => `
                 <div class="p-3 rounded-2xl bg-sky-50/60 border border-sky-100 space-y-2">
                   <div class="flex items-center justify-between gap-2">
-                    <input type="text" value="${escapeHtml(item.name)}" onchange="updateCatalogName('${escapeHtml(item.id)}',this.value)"
-                      class="flex-1 px-3 py-1.5 text-sm font-bold text-slate-700 bg-white border border-sky-200 rounded-xl outline-none">
-                    <button type="button" onclick="removeCatalogItem('${escapeHtml(item.id)}')"
-                      class="px-2.5 py-1.5 text-xs font-bold text-rose-500 bg-rose-50 hover:bg-rose-100 rounded-xl">削除</button>
+                    <select onchange="updateCatalogCategory('${escapeHtml(item.id)}',this.value)" class="px-2 py-1 text-xs font-bold bg-white border border-sky-200 rounded-xl outline-none">
+                      <option value="repair" ${(item.category || 'repair') === 'repair' ? 'selected' : ''}>修理</option>
+                      <option value="exterior" ${item.category === 'exterior' ? 'selected' : ''}>外装カスタム</option>
+                      <option value="paint" ${item.category === 'paint' ? 'selected' : ''}>塗装カスタム</option>
+                    </select>
+                    <input type="text" value="${escapeHtml(item.name)}" onchange="updateCatalogName('${escapeHtml(item.id)}',this.value)" class="flex-1 px-3 py-1.5 text-sm font-bold text-slate-700 bg-white border border-sky-200 rounded-xl outline-none">
+                    <button type="button" onclick="removeCatalogItem('${escapeHtml(item.id)}')" class="px-2.5 py-1.5 text-xs font-bold text-rose-500 bg-rose-50 hover:bg-rose-100 rounded-xl">削除</button>
                   </div>
                   <div class="flex items-center justify-end gap-1.5">
-                    <input type="text" value="${escapeHtml(item.unit || '箇所')}" onchange="updateCatalogUnit('${escapeHtml(item.id)}',this.value)"
-                      class="w-16 px-2 py-1 text-xs text-center bg-white border border-sky-200 rounded-xl outline-none">
-                    <input type="number" min="0" value="${item.unitPrice}" onchange="updateCatalogPrice('${escapeHtml(item.id)}',this.value)"
-                      class="w-28 px-3 py-1.5 text-sm text-right tabular-nums bg-white border border-sky-200 rounded-xl outline-none">
+                    <input type="text" value="${escapeHtml(item.unit || '箇所')}" onchange="updateCatalogUnit('${escapeHtml(item.id)}',this.value)" class="w-16 px-2 py-1 text-xs text-center bg-white border border-sky-200 rounded-xl outline-none">
+                    <input type="number" min="0" value="${item.unitPrice}" onchange="updateCatalogPrice('${escapeHtml(item.id)}',this.value)" class="w-28 px-3 py-1.5 text-sm text-right tabular-nums bg-white border border-sky-200 rounded-xl outline-none">
                     <span class="text-xs text-slate-500">円</span>
                   </div>
-                </div>
-              `).join('')}
+                </div>`).join('')}
             </div>
           </div>
-        </div>
-      `;
+        </div>`;
     }
 
-    function addMember() { const i = document.getElementById('new-member-input'); const n = (i?.value || '').trim(); if (!n || members.includes(n)) return; members.push(n); saveAllData(); renderSettingsTab(); showToast(`${n}さんを追加しました`); }
+    function addMember() {
+      const i = document.getElementById('new-member-input');
+      const n = (i?.value || '').trim();
+      if (!n || members.includes(n)) return;
+      members.push(n); saveAllData(); renderSettingsTab(); showToast(`${n}さんを追加しました`);
+    }
     function removeMember(idx) { members.splice(idx, 1); saveAllData(); renderSettingsTab(); }
 
     function addCatalogItem(e) {
       e.preventDefault();
-      const nameEl = document.getElementById('new-item-name');
-      const priceEl = document.getElementById('new-item-price');
-      const unitEl = document.getElementById('new-item-unit');
-      const name = (nameEl?.value || '').trim();
-      const unitPrice = Math.max(0, Number(priceEl?.value) || 0);
-      const unit = (unitEl?.value || '箇所').trim() || '箇所';
-      if (!name) return showToast('商品名を入力してください', 'error');
-
-      catalogItems.push({
-        id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-        name,
-        unitPrice,
-        unit
-      });
-      saveAllData();
-      renderSettingsTab();
-      showToast(`「${name}」を追加しました`);
+      const category = document.getElementById('new-item-category').value;
+      const name = (document.getElementById('new-item-name').value || '').trim();
+      const unitPrice = Math.max(0, Number(document.getElementById('new-item-price').value) || 0);
+      const unit = (document.getElementById('new-item-unit').value || '箇所').trim() || '箇所';
+      if (!name) return showToast('項目名を入力してください', 'error');
+      catalogItems.push({ id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name, unitPrice, unit, category });
+      saveAllData(); renderSettingsTab(); showToast(`「${name}」を追加しました`);
     }
-
-    function updateCatalogName(id, v) {
-      const item = catalogItems.find(x => x.id === id);
-      if (!item) return;
-      const name = String(v || '').trim();
-      if (!name) return showToast('商品名は空にできません', 'error');
-      item.name = name;
-      saveAllData();
-      showToast('商品名を更新しました');
-    }
-
-    function updateCatalogUnit(id, v) {
-      const item = catalogItems.find(x => x.id === id);
-      if (!item) return;
-      item.unit = String(v || '').trim() || '箇所';
-      saveAllData();
-      showToast('単位を更新しました');
-    }
-
-    function updateCatalogPrice(id, v) {
-      const item = catalogItems.find(x => x.id === id);
-      if (!item) return;
-      item.unitPrice = Math.max(0, Number(v) || 0);
-      saveAllData();
-      showToast('単価を更新しました');
-    }
-
+    function updateCatalogCategory(id, v) { const item = catalogItems.find(x => x.id === id); if (item) { item.category = v; saveAllData(); showToast('区分を更新しました'); } }
+    function updateCatalogName(id, v) { const item = catalogItems.find(x => x.id === id); if (item && v.trim()) { item.name = v.trim(); saveAllData(); showToast('項目名を更新しました'); } }
+    function updateCatalogUnit(id, v) { const item = catalogItems.find(x => x.id === id); if (item) { item.unit = v.trim() || '箇所'; saveAllData(); showToast('単位を更新しました'); } }
+    function updateCatalogPrice(id, v) { const item = catalogItems.find(x => x.id === id); if (item) { item.unitPrice = Math.max(0, Number(v) || 0); saveAllData(); showToast('単価を更新しました'); } }
     function removeCatalogItem(id) {
-      if (catalogItems.length <= 1) {
-        return showToast('商品は最低1件残してください', 'error');
-      }
+      if (catalogItems.length <= 1) return showToast('項目は最低1件残してください', 'error');
       catalogItems = catalogItems.filter(x => x.id !== id);
       delete calcQuantities[id];
-      saveAllData();
-      renderSettingsTab();
-      showToast('商品を削除しました');
+      saveAllData(); renderSettingsTab(); showToast('項目を削除しました');
     }
 
-    loadAllData(); updateBadge(); switchTab('calc');
+    // 初期化
+    loadAllData();
+    renderHeaderAuth();
+    updateBadge();
+    switchTab('calc');
   </script>
 </body>
 </html>
